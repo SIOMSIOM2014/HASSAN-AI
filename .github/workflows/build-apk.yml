@@ -17,6 +17,14 @@ jobs:
           base64 -d /tmp/source.b64 > /tmp/hassan-ai-source.tar.gz
           gzip -t /tmp/hassan-ai-source.tar.gz
           tar -xzf /tmp/hassan-ai-source.tar.gz --strip-components=1 -C .
+      - name: Inspect restored Android source for feature implementation
+        run: |
+          echo "=== SOURCE FILES ==="
+          find app/src/main -type f | sort
+          echo "=== MANIFEST ==="
+          sed -n '1,220p' app/src/main/AndroidManifest.xml
+          echo "=== KOTLIN/JAVA SOURCES ==="
+          find app/src/main -type f \( -name '*.kt' -o -name '*.java' \) -print -exec sed -n '1,260p' {} \;
       - name: Install HASSAN AI launcher icon
         run: |
           python3 - <<'PY'
