@@ -66,6 +66,7 @@ import android.app.Activity
 import android.graphics.BitmapFactory
 import android.graphics.Color
 import android.os.Bundle
+import android.util.Base64
 import android.view.Gravity
 import android.widget.*
 import org.json.JSONArray
@@ -217,10 +218,11 @@ class AiChatActivity : Activity() {
         Thread {
             try {
                 val response = request("$base/images", JSONObject().put("prompt", description))
-                val imageUrl = response.optString("image_url", "")
-                if (!imageUrl.startsWith("https://")) throw IllegalStateException("الخادم لم يُرجع image_url صالحاً.")
-                val bitmap = URL(imageUrl).openStream().use { BitmapFactory.decodeStream(it) }
-                    ?: throw IllegalStateException("تعذر تحميل الصورة.")
+                val imageBase64 = response.optString("image_base64", "")
+                if (imageBase64.isBlank()) throw IllegalStateException("الخادم لم يُرجع بيانات الصورة.")
+                val bytes = Base64.decode(imageBase64, Base64.DEFAULT)
+                val bitmap = BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
+                    ?: throw IllegalStateException("تعذر فك بيانات الصورة.")
                 runOnUiThread {
                     imageView.setImageBitmap(bitmap)
                     status.text = "تم استلام الصورة من الخادم."
