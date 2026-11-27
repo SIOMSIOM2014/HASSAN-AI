@@ -1,6 +1,6 @@
-# HASSAN AI
+# HASSAN AI Pro
 
-**HASSAN AI** is an Android assistant project currently in prototype stage. The project is being prepared for broader public use with an emphasis on clear permissions, user privacy, accessibility, and reliable builds.
+**HASSAN AI Pro** is an Android assistant project currently in prototype stage. The project is being prepared for broader public use with an emphasis on clear permissions, user privacy, accessibility, and reliable builds.
 
 ## Current build
 
