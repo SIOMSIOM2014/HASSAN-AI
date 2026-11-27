@@ -2,6 +2,9 @@ name = "hassan-ai-backend"
 main = "worker.js"
 compatibility_date = "2026-11-27"
 
+[ai]
+binding = "AI"
+
 [vars]
-TEXT_MODEL = "gpt-6.2-astra"
-IMAGE_MODEL = "gpt-image-2.5-flare"
+TEXT_MODEL = "@cf/google/gemma-4-26b-a4b-it"
+IMAGE_MODEL = "@cf/black-forest-labs/flux-1-schnell"
