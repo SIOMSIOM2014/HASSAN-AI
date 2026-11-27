@@ -12,7 +12,10 @@ jobs:
       - uses: actions/checkout@v4
       - name: Restore Android source archive
         run: |
-          base64 -d HASSAN-AI-source.tar.gz.b64 > /tmp/hassan-ai-source.tar.gz
+          cat source-archive/part1.b64 source-archive/part2.b64 source-archive/part3.b64 source-archive/part4.b64 source-archive/part5.b64 > /tmp/source.b64
+          test "$(wc -c < /tmp/source.b64)" -eq 11480
+          base64 -d /tmp/source.b64 > /tmp/hassan-ai-source.tar.gz
+          gzip -t /tmp/hassan-ai-source.tar.gz
           tar -xzf /tmp/hassan-ai-source.tar.gz --strip-components=1 -C .
       - uses: actions/setup-java@v4
         with:
