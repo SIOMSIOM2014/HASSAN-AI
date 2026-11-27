@@ -101,6 +101,14 @@ jobs:
         run: grep -nE 'sourceCompatibility|targetCompatibility|jvmTarget' app/build.gradle.kts
       - name: Build debug APK
         run: gradle --no-daemon assembleDebug
+      - name: Verify APK and launcher icon
+        run: |
+          APK="app/build/outputs/apk/debug/app-debug.apk"
+          test -s "$APK"
+          MANIFEST="app/src/main/AndroidManifest.xml"
+          grep -q 'android:icon="@drawable/hassan_ai_launcher"' "$MANIFEST"
+          grep -q 'android:roundIcon="@drawable/hassan_ai_launcher"' "$MANIFEST"
+          echo "APK exists and both launcher icon references are configured."
       - uses: actions/upload-artifact@v4
         with:
           name: HASSAN-AI-debug-apk
