@@ -107,7 +107,7 @@ class AiChatActivity : Activity() {
         })
         endpoint = EditText(this).apply {
             hint = "رابط خادمك الآمن HTTPS (مثال: https://your-ai-server.example)"
-            setText(prefs.getString("ai_endpoint", "") ?: "")
+            setText(prefs.getString("ai_endpoint", "https://hidden-sound-7b9d.hassan-ai-backend.workers.dev") ?: "")
             textSize = 14f
         }
         page.addView(endpoint)
@@ -121,7 +121,7 @@ class AiChatActivity : Activity() {
             }
         })
         status = TextView(this).apply {
-            text = "الخادم غير متصل حتى تضيف عنوان خادمك."
+            text = "عنوان خادم HASSAN AI جاهز. ستظهر حالة الاتصال عند إرسال أول طلب."
             textSize = 13f
             setTextColor(Color.rgb(180, 83, 9))
             setPadding(0, 8, 0, 8)
@@ -181,7 +181,7 @@ class AiChatActivity : Activity() {
     private fun button(label: String, action: () -> Unit): Button =
         Button(this).apply { text = label; setOnClickListener { action() } }
 
-    private fun baseUrl(): String = (prefs.getString("ai_endpoint", "") ?: "").trim().trimEnd('/')
+    private fun baseUrl(): String = (prefs.getString("ai_endpoint", "https://hidden-sound-7b9d.hassan-ai-backend.workers.dev") ?: "").trim().trimEnd('/')
 
     private fun sendMessage() {
         val message = prompt.text.toString().trim()
