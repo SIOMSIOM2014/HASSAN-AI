@@ -19,6 +19,8 @@ jobs:
           tar -xzf /tmp/hassan-ai-source.tar.gz --strip-components=1 -C .
       - name: Apply on-device reply history enhancement
         run: python3 scripts/apply-local-history.py
+      - name: Apply AI chat, image request screen, and additional notification services
+        run: python3 scripts/apply-ai-chat.py
       - name: Inspect restored Android source for feature implementation
         run: |
           echo "=== SOURCE FILES ==="
