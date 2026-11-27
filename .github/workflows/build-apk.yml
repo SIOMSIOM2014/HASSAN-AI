@@ -60,8 +60,13 @@ jobs:
                   s = re.sub(pattern, replacement, s, count=1)
               else:
                   s = re.sub(r"<application\\b", lambda m: m.group(0) + " " + replacement, s, count=1)
+          label_pattern = r'android:label="[^"]*"'
+          if re.search(label_pattern, s):
+              s = re.sub(label_pattern, 'android:label="HASSAN AI Pro"', s, count=1)
+          else:
+              s = re.sub(r"<application\\b", lambda m: m.group(0) + ' android:label="HASSAN AI Pro"', s, count=1)
           manifest.write_text(s, encoding="utf-8")
-          print(f"Launcher icon installed through {manifest}")
+          print(f"Launcher icon and HASSAN AI Pro app label installed through {manifest}")
           PY
       - name: Align Java and Kotlin JVM targets
         run: |
