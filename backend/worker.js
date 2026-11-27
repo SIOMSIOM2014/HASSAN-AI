@@ -157,6 +157,7 @@ export default {
       }
 
       let imageBase64 = "";
+      let imageMimeType = "image/png";
       if (env.OPENAI_API_KEY) {
         const result = await providerRequest("/images/generations", env.OPENAI_API_KEY, {
           model: env.OPENAI_IMAGE_MODEL || "gpt-image-1",
@@ -172,10 +173,11 @@ export default {
           steps: 4
         });
         imageBase64 = result?.image || "";
+        imageMimeType = "image/jpeg";
       }
 
       if (!imageBase64) return json({ error: "لم يرجع مزود الصور صورة قابلة للعرض." }, 502);
-      return json({ image_base64: imageBase64, mime_type: "image/png" });
+      return json({ image_base64: imageBase64, mime_type: imageMimeType });
     } catch (error) {
       return json({ error: String(error?.message || "حدث خطأ في خادم الذكاء الاصطناعي.").slice(0, 300) }, 502);
     }
