@@ -17,6 +17,30 @@ jobs:
           base64 -d /tmp/source.b64 > /tmp/hassan-ai-source.tar.gz
           gzip -t /tmp/hassan-ai-source.tar.gz
           tar -xzf /tmp/hassan-ai-source.tar.gz --strip-components=1 -C .
+      - name: Align Java and Kotlin JVM targets
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("app/build.gradle.kts")
+          s = p.read_text()
+          if "sourceCompatibility = JavaVersion.VERSION_17" not in s:
+              s = s.replace(
+                  "    defaultConfig {",
+                  """    compileOptions {
+                  sourceCompatibility = JavaVersion.VERSION_17
+                  targetCompatibility = JavaVersion.VERSION_17
+              }
+
+              kotlinOptions {
+                  jvmTarget = "17"
+              }
+
+              defaultConfig {""",
+                  1
+              )
+          p.write_text(s)
+          assert "sourceCompatibility = JavaVersion.VERSION_17" in s
+          assert 'jvmTarget = "17"' in s
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -27,6 +51,8 @@ jobs:
       - uses: android-actions/setup-android@v3
         with:
           packages: platform-tools
+      - name: Verify JVM target configuration
+        run: grep -nE 'sourceCompatibility|targetCompatibility|jvmTarget' app/build.gradle.kts
       - name: Build debug APK
         run: gradle --no-daemon assembleDebug
       - uses: actions/upload-artifact@v4
