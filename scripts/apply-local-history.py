@@ -28,9 +28,9 @@ if "hassan_ai_reply_history" not in s:
         }
         fun refreshReplyHistory() {
             val entries = try { org.json.JSONArray(prefs.getString("hassan_ai_reply_history", "[]") ?: "[]") } catch (_: Exception) { org.json.JSONArray() }
-            historyView.text = if (entries.length() == 0) "لا توجد اقتراحات محفوظة بعد." else (0 until entries.length()).asReversed().joinToString("\\n\\n") { index ->
+            historyView.text = if (entries.length() == 0) "لا توجد اقتراحات محفوظة بعد." else (0 until entries.length()).reversed().joinToString("\\n\\n") { index ->
                 val item = entries.optJSONObject(index)
-                "الرسالة: \${item?.optString("input").orEmpty()}\\nالاقتراح: \${item?.optString("reply").orEmpty()}"
+                "الرسالة: " + item?.optString("input").orEmpty() + "\\nالاقتراح: " + item?.optString("reply").orEmpty()
             }
         }
         refreshReplyHistory()
