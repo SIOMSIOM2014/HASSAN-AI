@@ -59,16 +59,16 @@ jobs:
               if re.search(pattern, s):
                   s = re.sub(pattern, replacement, s, count=1)
               else:
-                  s = re.sub(r"<application\\b", lambda m: m.group(0) + " " + replacement, s, count=1)
+                  s = re.sub(r"<application\b", lambda m: m.group(0) + " " + replacement, s, count=1)
           label_pattern = r'android:label="[^"]*"'
           if re.search(label_pattern, s):
               s = re.sub(label_pattern, 'android:label="HASSAN AI Pro"', s, count=1)
           else:
-              s = re.sub(r"<application\\b", lambda m: m.group(0) + ' android:label="HASSAN AI Pro"', s, count=1)
+              s = re.sub(r"<application\b", lambda m: m.group(0) + ' android:label="HASSAN AI Pro"', s, count=1)
           # Ensure both standard and round launcher icon attributes exist.
           for attr in ("icon", "roundIcon"):
               if not re.search(rf'android:{attr}="[^"]*"', s):
-                  s = re.sub(r"<application\\b", lambda m: m.group(0) + f' android:{attr}="@drawable/hassan_ai_launcher"', s, count=1)
+                  s = re.sub(r"<application\b", lambda m: m.group(0) + f' android:{attr}="@drawable/hassan_ai_launcher"', s, count=1)
           manifest.write_text(s, encoding="utf-8")
           print(f"Launcher icon and HASSAN AI Pro app label installed through {manifest}")
           PY
