@@ -76,7 +76,6 @@ import java.net.URL
 
 class AiChatActivity : Activity() {
     private val prefs by lazy { getSharedPreferences("hassan_ai", MODE_PRIVATE) }
-    private lateinit var endpoint: EditText
     private lateinit var prompt: EditText
     private lateinit var transcript: TextView
     private lateinit var imageView: ImageView
@@ -105,23 +104,8 @@ class AiChatActivity : Activity() {
             textSize = 14f
             setTextColor(Color.DKGRAY)
         })
-        endpoint = EditText(this).apply {
-            hint = "رابط خادمك الآمن HTTPS (مثال: https://your-ai-server.example)"
-            setText(prefs.getString("ai_endpoint", "https://hidden-sound-7b9d.hassan-ai-backend.workers.dev") ?: "")
-            textSize = 14f
-        }
-        page.addView(endpoint)
-        page.addView(button("حفظ رابط الخادم") {
-            val value = endpoint.text.toString().trim().trimEnd('/')
-            if (!value.startsWith("https://")) {
-                status.text = "أدخل رابط HTTPS صالحاً. لا تضع مفتاح API هنا."
-            } else {
-                prefs.edit().putString("ai_endpoint", value).apply()
-                status.text = "تم حفظ عنوان الخادم على هذا الهاتف."
-            }
-        })
         status = TextView(this).apply {
-            text = "عنوان خادم HASSAN AI جاهز. ستظهر حالة الاتصال عند إرسال أول طلب."
+            text = "أنا جاهز لمساعدتك. اكتب سؤالك أو اطلب إنشاء صورة."
             textSize = 13f
             setTextColor(Color.rgb(180, 83, 9))
             setPadding(0, 8, 0, 8)
@@ -181,13 +165,15 @@ class AiChatActivity : Activity() {
     private fun button(label: String, action: () -> Unit): Button =
         Button(this).apply { text = label; setOnClickListener { action() } }
 
-    private fun baseUrl(): String = (prefs.getString("ai_endpoint", "https://hidden-sound-7b9d.hassan-ai-backend.workers.dev") ?: "").trim().trimEnd('/')
+    // Public service address is an implementation detail, not a secret.
+    // Provider API keys remain exclusively in the server environment.
+    private fun baseUrl(): String = "https://hidden-sound-7b9d.hassan-ai-backend.workers.dev"
 
     private fun sendMessage() {
         val message = prompt.text.toString().trim()
         val base = baseUrl()
         if (message.isBlank()) { status.text = "اكتب سؤالك أولاً."; return }
-        if (!base.startsWith("https://")) { status.text = "أضف رابط خادم HTTPS أولاً."; return }
+        if (!base.startsWith("https://")) { status.text = "الخدمة غير متاحة حالياً. حاول لاحقاً."; return }
         prompt.setText("")
         history.put(JSONObject().put("role", "user").put("content", message))
         renderHistory()
