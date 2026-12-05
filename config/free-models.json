@@ -5,7 +5,7 @@
     "workers_ai_free_daily_neurons": 10000,
     "daily_reset_utc": "00:00",
     "on_quota_exceeded": "stop_requests_without_fallback_to_paid_models",
-    "note": "Free means within Cloudflare Workers AI Free allocation. Usage is not unlimited; requests stop after the daily allocation is exhausted."
+    "note": "The Free plan has a shared daily allowance, not unlimited usage. When it is exhausted, requests stop; no paid model or billing fallback is allowed."
   },
   "models": [
     {
@@ -13,71 +13,71 @@
       "label": "GLM 4.7 Flash",
       "task": "chat",
       "default": true,
-      "free_plan_status": "explicitly_listed_as_available_on_workers_free",
+      "free_plan_status": "explicitly_listed_by_cloudflare_as_available_on_workers_free",
       "enabled": true
     },
     {
       "id": "@cf/google/gemma-4-26b-a4b-it",
       "label": "Gemma 4 26B",
       "task": "chat",
-      "free_plan_status": "explicitly_listed_as_available_on_workers_free",
+      "free_plan_status": "explicitly_listed_by_cloudflare_as_available_on_workers_free",
       "enabled": true
     },
     {
       "id": "@cf/nvidia/nemotron-3-120b-a12b",
       "label": "Nemotron 3 120B",
       "task": "chat",
-      "free_plan_status": "explicitly_listed_as_available_on_workers_free",
+      "free_plan_status": "explicitly_listed_by_cloudflare_as_available_on_workers_free",
       "enabled": true
     },
     {
       "id": "@cf/black-forest-labs/flux-1-schnell",
       "label": "FLUX 1 Schnell",
       "task": "image_generation",
-      "free_plan_status": "catalog_model_using_shared_workers_ai_free_neuron_allocation",
-      "enabled": true,
-      "requires_route": "/api/images"
+      "free_plan_status": "listed_as_free_tier_eligible; shared_neuron_limit_applies",
+      "enabled": false,
+      "reason": "Awaiting route implementation and live account availability check."
     },
     {
       "id": "@cf/openai/whisper-large-v3-turbo",
       "label": "Whisper Large V3 Turbo",
       "task": "speech_to_text",
-      "free_plan_status": "catalog_model_using_shared_workers_ai_free_neuron_allocation",
-      "enabled": true,
-      "requires_route": "/api/transcribe"
+      "free_plan_status": "catalog_model; free access must be confirmed for this account",
+      "enabled": false,
+      "reason": "Awaiting route implementation and live account availability check."
     },
     {
       "id": "@cf/meta/m2m100-1.2b",
       "label": "M2M100 1.2B",
       "task": "translation",
-      "free_plan_status": "catalog_model_using_shared_workers_ai_free_neuron_allocation",
-      "enabled": true,
-      "requires_route": "/api/translate"
+      "free_plan_status": "catalog_model; free access must be confirmed for this account",
+      "enabled": false,
+      "reason": "Awaiting route implementation and live account availability check."
     }
   ],
   "excluded": [
     {
       "id": "@cf/thinkingmachines/inkling-2-small",
-      "reason": "Paid billing required according to current provider pricing information."
+      "reason": "Paid billing required; excluded from the free-only build."
     },
     {
       "id": "@cf/zai-org/glm-5.3",
-      "reason": "Paid billing required."
+      "reason": "Paid billing required; excluded from the free-only build."
     },
     {
       "id": "@cf/moonshotai/kimi-k2.6",
-      "reason": "Paid plan required."
+      "reason": "Paid plan required; excluded from the free-only build."
     },
     {
       "id": "@cf/moonshotai/kimi-k2.7-code",
-      "reason": "Paid plan required."
+      "reason": "Paid plan required; excluded from the free-only build."
     }
   ],
   "implementation_status": {
-    "chat_models": "configured_in_catalog",
-    "image_generation": "catalogued_route_not_yet_implemented",
-    "speech_to_text": "catalogued_route_not_yet_implemented",
-    "translation": "catalogued_route_not_yet_implemented",
+    "free_chat_models": "catalogued",
+    "image_generation": "disabled_pending_verification_and_route",
+    "speech_to_text": "disabled_pending_verification_and_route",
+    "translation": "disabled_pending_verification_and_route",
     "voice_input": "browser_speech_recognition_in_starter",
     "native_android_integration": "pending_source_review"
   }
