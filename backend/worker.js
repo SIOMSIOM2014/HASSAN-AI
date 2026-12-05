@@ -43,7 +43,7 @@ export default {
   async fetch(request, env) {
     if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: corsHeaders() });
     const url = new URL(request.url);
-    const path = url.pathname.replace(/^\\/api(?=\\/)/, "");
+    const path = url.pathname.startsWith("/api/") ? url.pathname.slice(4) : url.pathname;
 
     if (request.method === "GET" && (path === "/health" || path === "/")) {
       return json({
