@@ -114,79 +114,87 @@ class AiChatActivity : Activity() {
         val root = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setBackgroundColor(Color.WHITE) }
         val header = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
-            setPadding(10, 5, 10, 5); setBackgroundColor(Color.WHITE)
+            setPadding(12, 8, 12, 8); setBackgroundColor(Color.WHITE)
         }
-        header.addView(roundIcon("☰", 40) { showMenu() })
+        header.addView(roundIcon("☰", 42) { showMenu() })
         header.addView(TextView(this).apply {
-            text = "HASSAN AI"; textSize = 15f; setTextColor(ink); typeface = Typeface.DEFAULT_BOLD
-            gravity = Gravity.CENTER; background = rounded(Color.rgb(239,245,255), 30, Color.TRANSPARENT)
-            setPadding(16, 12, 16, 12)
-        }, LinearLayout.LayoutParams(0, -2, 1f).apply { leftMargin = 10; rightMargin = 10 })
-        header.addView(roundIcon("✎", 40) { newChat() })
-        header.addView(roundIcon("⋮", 40) { showMenu() })
+            text = "HASSAN AI  ▾"; textSize = 17f; setTextColor(ink); typeface = Typeface.DEFAULT_BOLD
+            gravity = Gravity.CENTER; background = rounded(Color.rgb(247,248,250), 28, Color.TRANSPARENT)
+            setPadding(14, 11, 14, 11); setOnClickListener { chooseModel() }
+        }, LinearLayout.LayoutParams(0,-2,1f).apply { leftMargin=8; rightMargin=8 })
+        header.addView(roundIcon("✎", 42) { newChat() })
         root.addView(header)
 
-        status = TextView(this).apply { textSize = 12f; setTextColor(grey); setPadding(20,2,20,5); visibility = View.GONE }
+        status = TextView(this).apply { textSize=12f; setTextColor(grey); setPadding(18,2,18,4); visibility=View.GONE }
         root.addView(status)
-        scroll = ScrollView(this).apply { isFillViewport = true; clipToPadding = false; setBackgroundColor(Color.WHITE) }
-        transcript = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(12,10,12,10) }
+        scroll = ScrollView(this).apply { isFillViewport=true; clipToPadding=false; setBackgroundColor(Color.WHITE) }
+        transcript = LinearLayout(this).apply { orientation=LinearLayout.VERTICAL; setPadding(16,12,16,12) }
         scroll.addView(transcript, LinearLayout.LayoutParams(-1,-2))
         root.addView(scroll, LinearLayout.LayoutParams(-1,0,1f))
 
-        welcome = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER; setPadding(12,12,12,14) }
+        welcome = LinearLayout(this).apply { orientation=LinearLayout.VERTICAL; gravity=Gravity.CENTER; setPadding(18,18,18,22) }
         welcome.addView(TextView(this).apply {
-            text = "✦"; textSize = 30f; gravity = Gravity.CENTER; setTextColor(blue)
-            background = rounded(Color.rgb(239,245,255), 48, Color.TRANSPARENT)
-        }, LinearLayout.LayoutParams(58,58).apply { bottomMargin = 18 })
+            text="✦"; textSize=34f; gravity=Gravity.CENTER; setTextColor(blue)
+            background=rounded(Color.rgb(239,245,255),52,Color.TRANSPARENT)
+        },LinearLayout.LayoutParams(68,68).apply{bottomMargin=20})
         welcome.addView(TextView(this).apply {
-            text = "كيف يمكنني مساعدتك؟"; textSize = 20f; setTextColor(ink)
-            typeface = Typeface.DEFAULT_BOLD; gravity = Gravity.CENTER
+            text="مرحباً، كيف يمكنني مساعدتك؟"; textSize=23f; setTextColor(ink)
+            typeface=Typeface.DEFAULT; gravity=Gravity.CENTER
         })
         welcome.addView(TextView(this).apply {
-            text = "اكتب رسالتك أو تحدث مع HASSAN AI"; textSize = 12f; setTextColor(grey)
-            gravity = Gravity.CENTER; setPadding(0,8,0,20)
+            text="أنا HASSAN AI، مساعدك الذكي"; textSize=14f; setTextColor(grey)
+            gravity=Gravity.CENTER; setPadding(0,10,0,22)
         })
-        listOf("اشرح لي موضوعاً", "ساعدني في الكتابة", "ترجم نصاً").forEach { value ->
-            welcome.addView(TextView(this).apply {
-                text = value; textSize = 14f; setTextColor(ink); gravity = Gravity.CENTER
-                background = rounded(Color.WHITE,24,Color.rgb(230,232,236)); setPadding(16,12,16,12)
-                setOnClickListener { composer.setText(value); composer.setSelection(composer.text.length) }
-            }, LinearLayout.LayoutParams(-2,-2).apply { bottomMargin = 9 })
+        val suggestions=LinearLayout(this).apply{orientation=LinearLayout.VERTICAL;gravity=Gravity.CENTER}
+        listOf("اشرح لي موضوعاً","ساعدني في كتابة نص","ترجم نصاً إلى لغة أخرى").forEach { value ->
+            suggestions.addView(TextView(this).apply {
+                text=value; textSize=14f; setTextColor(ink); gravity=Gravity.CENTER
+                background=rounded(Color.WHITE,24,Color.rgb(230,232,236)); setPadding(17,11,17,11)
+                setOnClickListener{composer.setText(value);composer.setSelection(composer.text.length)}
+            },LinearLayout.LayoutParams(-2,-2).apply{bottomMargin=9})
         }
+        welcome.addView(suggestions)
         transcript.addView(welcome)
 
-        val footer = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(8,4,8,6); setBackgroundColor(Color.WHITE); elevation = 8f }
-        val pill = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; setPadding(4,3,4,3)
-            background = rounded(Color.WHITE,32,Color.rgb(225,228,233))
+        val footer=LinearLayout(this).apply{orientation=LinearLayout.VERTICAL;setPadding(12,6,12,8);setBackgroundColor(Color.WHITE)}
+        val card=LinearLayout(this).apply{
+            orientation=LinearLayout.VERTICAL;setPadding(12,7,10,8)
+            background=rounded(Color.WHITE,28,Color.rgb(225,228,233));elevation=3f
         }
-        pill.addView(roundIcon("+",38) { chooseAttachment() })
-        composer = EditText(this).apply {
-            hint = "اسأل HASSAN AI"; textSize = 16f; setTextColor(ink); setHintTextColor(grey)
-            background = null; minLines = 1; maxLines = 4; gravity = Gravity.CENTER_VERTICAL
-            setPadding(6,4,6,4); imeOptions = EditorInfo.IME_ACTION_SEND
-            inputType = android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_FLAG_CAP_SENTENCES or android.text.InputType.TYPE_TEXT_FLAG_MULTI_LINE
-            setOnEditorActionListener { _, action, _ -> if (action == EditorInfo.IME_ACTION_SEND) { sendMessage(); true } else false }
+        composer=EditText(this).apply{
+            hint="اسأل HASSAN AI";textSize=16f;setTextColor(ink);setHintTextColor(Color.rgb(135,139,147))
+            background=null;minLines=1;maxLines=5;gravity=Gravity.TOP or Gravity.START
+            setPadding(5,5,5,7);imeOptions=EditorInfo.IME_ACTION_SEND
+            inputType=android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_FLAG_CAP_SENTENCES or android.text.InputType.TYPE_TEXT_FLAG_MULTI_LINE
+            setOnEditorActionListener{_,action,_ -> if(action==EditorInfo.IME_ACTION_SEND){sendMessage();true}else false}
         }
-        pill.addView(composer, LinearLayout.LayoutParams(0,-2,1f))
-        pill.addView(roundIcon("🎙",38) { startSpeechInput() })
-        sendButton = roundIcon("◖",40) { if (composer.text.isNullOrBlank()) startSpeechInput() else sendMessage() }
-        sendButton.background = rounded(blue,28,Color.TRANSPARENT); sendButton.setTextColor(Color.WHITE)
-        pill.addView(sendButton)
-        composer.addTextChangedListener(object : TextWatcher {
-            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
-            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) { sendButton.text = if (s.isNullOrBlank()) "◖" else "➤" }
-            override fun afterTextChanged(s: Editable?) {}
+        card.addView(composer,LinearLayout.LayoutParams(-1,-2))
+        val actions=LinearLayout(this).apply{orientation=LinearLayout.HORIZONTAL;gravity=Gravity.CENTER_VERTICAL}
+        actions.addView(roundIcon("+",40){chooseAttachment()})
+        actions.addView(TextView(this).apply{
+            text="الأدوات";textSize=13f;setTextColor(grey);gravity=Gravity.CENTER
+            setPadding(12,8,12,8);background=rounded(Color.rgb(247,248,250),24,Color.TRANSPARENT)
+            setOnClickListener{showMenu()}
         })
-        footer.addView(pill)
-        footer.addView(TextView(this).apply {
-            text = "قد يخطئ HASSAN AI؛ تحقّق من المعلومات المهمة."; textSize = 10f
-            setTextColor(Color.rgb(145,149,157)); gravity = Gravity.CENTER; setPadding(0,3,0,0)
+        actions.addView(View(this),LinearLayout.LayoutParams(0,1,1f))
+        actions.addView(roundIcon("🎙",40){startSpeechInput()})
+        sendButton=roundIcon("➤",42){if(composer.text.isNullOrBlank())startSpeechInput() else sendMessage()}
+        sendButton.background=rounded(blue,30,Color.TRANSPARENT);sendButton.setTextColor(Color.WHITE)
+        actions.addView(sendButton)
+        composer.addTextChangedListener(object:TextWatcher{
+            override fun beforeTextChanged(s:CharSequence?,start:Int,count:Int,after:Int){}
+            override fun onTextChanged(s:CharSequence?,start:Int,before:Int,count:Int){sendButton.text=if(s.isNullOrBlank())"◖" else "➤"}
+            override fun afterTextChanged(s:Editable?){}
+        })
+        card.addView(actions)
+        footer.addView(card)
+        footer.addView(TextView(this).apply{
+            text="قد يخطئ HASSAN AI؛ تحقّق من المعلومات المهمة.";textSize=10f
+            setTextColor(Color.rgb(145,149,157));gravity=Gravity.CENTER;setPadding(0,6,0,0)
         })
         root.addView(footer)
         setContentView(root)
     }
-
     private fun roundIcon(value:String, size:Int, action:()->Unit) = TextView(this).apply {
         text=value; textSize=if(value=="🎙")18f else 25f; gravity=Gravity.CENTER; setTextColor(ink)
         background=rounded(Color.rgb(247,248,250),size,Color.TRANSPARENT)
@@ -197,9 +205,35 @@ class AiChatActivity : Activity() {
         setColor(fill); cornerRadius=radius.toFloat(); if(stroke!=Color.TRANSPARENT)setStroke(1,stroke)
     }
     private fun showMenu() {
-        android.app.AlertDialog.Builder(this).setItems(arrayOf("محادثة جديدة","إعدادات الخدمات","حول HASSAN AI")) { _, which ->
-            when(which) { 0 -> newChat(); 1 -> startActivity(Intent(this,MainActivity::class.java)); 2 -> showStatus("HASSAN AI — مساعدك الذكي.") }
+        val options=arrayOf("محادثة جديدة","البحث في هذه المحادثة","إنشاء صورة","المساعدة في الكتابة","الترجمة","المحادثة الصوتية","اختيار نموذج الذكاء الاصطناعي","الإعدادات والخدمات")
+        android.app.AlertDialog.Builder(this).setTitle("HASSAN AI").setItems(options){_,which->
+            when(which){
+                0->newChat()
+                1->{
+                    val field=EditText(this).apply{hint="ابحث في الرسائل"}
+                    android.app.AlertDialog.Builder(this).setTitle("البحث في المحادثة").setView(field)
+                        .setPositiveButton("بحث"){_,_->val q=field.text.toString().trim();val count=(0 until history.length()).count{history.optJSONObject(it)?.optString("content","")?.contains(q,true)==true};showStatus("تم العثور على $count نتيجة في سجل هذه المحادثة.")}
+                        .setNegativeButton("إلغاء",null).show()
+                }
+                2->showStatus("إنشاء الصور غير مفعّل على الخادم حالياً. لن نستخدم خدمة مدفوعة دون إذنك.")
+                3->{composer.setText("ساعدني في كتابة نص عن: ");composer.setSelection(composer.text.length)}
+                4->{composer.setText("ترجم النص التالي، وحدد اللغة المطلوبة: ");composer.setSelection(composer.text.length)}
+                5->startSpeechInput()
+                6->chooseModel()
+                7->startActivity(Intent(this,MainActivity::class.java).putExtra("show_settings",true))
+            }
         }.show()
+    }
+    private fun chooseModel(){
+        val labels=arrayOf("GLM 4.7 Flash — مجاني","Gemma 4 26B — مجاني","Nemotron 3 120B — مجاني")
+        val ids=arrayOf("@cf/zai-org/glm-4.7-flash","@cf/google/gemma-4-26b-a4b-it","@cf/nvidia/nemotron-3-120b-a12b")
+        val current=prefs.getString("chat_model",ids[0])?:ids[0]
+        val selected=ids.indexOf(current).coerceAtLeast(0)
+        android.app.AlertDialog.Builder(this).setTitle("اختر النموذج المجاني")
+            .setSingleChoiceItems(labels,selected){dialog,which->
+                prefs.edit().putString("chat_model",ids[which]).apply()
+                showStatus("النموذج المحدد: "+labels[which]);dialog.dismiss()
+            }.setNegativeButton("إغلاق",null).show()
     }
     private fun newChat() {
         while(history.length()>0)history.remove(0)
@@ -241,7 +275,7 @@ class AiChatActivity : Activity() {
         transcript.addView(loading); scroll.post { scroll.fullScroll(View.FOCUS_DOWN) }; showStatus("جارٍ الاتصال بالمساعد الذكي…")
         Thread {
             try {
-                val response=request(baseUrl()+"/api/chat",JSONObject().put("message",message).put("history",history))
+                val response=request(baseUrl()+"/api/chat",JSONObject().put("message",message).put("history",history).put("model",prefs.getString("chat_model","@cf/zai-org/glm-4.7-flash")))
                 val reply=response.optString("reply","")
                 if(reply.isBlank())throw IllegalStateException(response.optString("error","لم يصل رد من الخادم."))
                 runOnUiThread {
