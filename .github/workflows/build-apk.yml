@@ -23,6 +23,8 @@ jobs:
         run: node --check backend/worker.js
       - name: Apply AI chat, image request screen, and additional notification services
         run: python3 scripts/apply-ai-chat.py
+      - name: Apply modern three-screen UI and private settings page
+        run: python3 scripts/apply-modern-ui.py
       - name: Inspect restored Android source for feature implementation
         run: |
           echo "=== SOURCE FILES ==="
