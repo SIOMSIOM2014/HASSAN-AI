@@ -39,10 +39,11 @@ m = manifest.read_text(encoding="utf-8")
 if 'android.permission.INTERNET' not in m:
     m = m.replace('<manifest xmlns:android="http://schemas.android.com/apk/res/android">', '<manifest xmlns:android="http://schemas.android.com/apk/res/android">\\n    <uses-permission android:name="android.permission.INTERNET" />', 1)
 query_packages = [
+    "com.whatsapp", "com.whatsapp.w4b", "com.facebook.orca", "org.telegram.messenger",
     "com.instagram.android", "com.facebook.katana", "com.google.android.gm",
     "com.microsoft.office.outlook", "com.discord", "com.snapchat.android",
     "org.thoughtcrime.securesms", "com.viber.voip", "com.skype.raider",
-    "com.microsoft.teams"
+    "com.microsoft.teams", "com.google.android.apps.messaging", "com.samsung.android.messaging", "com.android.mms"
 ]
 q = m.find("<queries>")
 if q < 0:
