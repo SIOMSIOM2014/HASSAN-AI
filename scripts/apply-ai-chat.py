@@ -63,199 +63,241 @@ manifest.write_text(m, encoding="utf-8")
 chat = r'''package com.hassanai.assistant
 
 import android.app.Activity
-import android.graphics.BitmapFactory
+import android.content.Intent
 import android.graphics.Color
+import android.graphics.Typeface
+import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
-import android.util.Base64
+import android.speech.RecognizerIntent
+import android.text.Editable
+import android.text.TextWatcher
 import android.view.Gravity
+import android.view.View
+import android.view.inputmethod.EditorInfo
 import android.widget.*
 import org.json.JSONArray
 import org.json.JSONObject
 import java.net.HttpURLConnection
 import java.net.URL
+import java.util.Locale
 
 class AiChatActivity : Activity() {
     private val prefs by lazy { getSharedPreferences("hassan_ai", MODE_PRIVATE) }
-    private lateinit var prompt: EditText
-    private lateinit var transcript: TextView
-    private lateinit var imageView: ImageView
+    private lateinit var transcript: LinearLayout
+    private lateinit var scroll: ScrollView
+    private lateinit var composer: EditText
     private lateinit var status: TextView
+    private lateinit var sendButton: TextView
+    private lateinit var welcome: LinearLayout
     private val history = JSONArray()
+    private val ink = Color.rgb(25, 28, 35)
+    private val grey = Color.rgb(105, 111, 121)
+    private val blue = Color.rgb(55, 102, 230)
+    private val speechRequest = 702
+    private val attachRequest = 703
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        val scroll = ScrollView(this)
-        val page = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(20, 22, 20, 28)
-            setBackgroundColor(Color.rgb(243, 246, 252))
-        }
-        scroll.addView(page)
-        setContentView(scroll)
-
-        page.addView(TextView(this).apply {
-            text = "HASSAN AI\nالمحادثة الذكية"
-            textSize = 26f
-            setTextColor(Color.rgb(21, 59, 112))
-            setPadding(0, 0, 0, 10)
-        })
-        page.addView(TextView(this).apply {
-            text = "اكتب سؤالك يدوياً، أو اطلب إنشاء صورة. يلزم ربط خادم ذكاء اصطناعي آمن لتفعيل الإجابات التوليدية."
-            textSize = 14f
-            setTextColor(Color.DKGRAY)
-        })
-        status = TextView(this).apply {
-            text = "أنا جاهز لمساعدتك. اكتب سؤالك أو اطلب إنشاء صورة."
-            textSize = 13f
-            setTextColor(Color.rgb(180, 83, 9))
-            setPadding(0, 8, 0, 8)
-        }
-        page.addView(status)
-
-        transcript = TextView(this).apply {
-            textSize = 15f
-            setTextColor(Color.rgb(30, 41, 59))
-            setPadding(14, 14, 14, 14)
-            setBackgroundColor(Color.WHITE)
-            minHeight = 180
-            text = "ابدأ محادثة جديدة بكتابة رسالتك أدناه."
-        }
-        page.addView(transcript, LinearLayout.LayoutParams(-1, -2))
-        prompt = EditText(this).apply {
-            hint = "اكتب سؤالك أو رسالتك هنا…"
-            minLines = 3
-            gravity = Gravity.TOP or Gravity.START
-            setPadding(12, 12, 12, 12)
-        }
-        page.addView(prompt)
-        page.addView(button("إرسال السؤال إلى المساعد") { sendMessage() })
-        page.addView(button("مسح سجل المحادثة") {
-            while (history.length() > 0) history.remove(0)
-            prefs.edit().remove("ai_chat_history").apply()
-            transcript.text = "تم مسح سجل المحادثة من هذا الهاتف."
-        })
-
-        page.addView(TextView(this).apply {
-            text = "إنشاء الصور"
-            textSize = 21f
-            setTextColor(Color.rgb(21, 59, 112))
-            setPadding(0, 24, 0, 6)
-        })
-        val imagePrompt = EditText(this).apply {
-            hint = "صف الصورة التي تريد إنشاءها…"
-            minLines = 2
-            gravity = Gravity.TOP or Gravity.START
-        }
-        page.addView(imagePrompt)
-        imageView = ImageView(this).apply {
-            adjustViewBounds = true
-            setBackgroundColor(Color.WHITE)
-        }
-        page.addView(imageView, LinearLayout.LayoutParams(-1, 520))
-        page.addView(button("إنشاء الصورة") { generateImage(imagePrompt.text.toString().trim()) })
-
-        val saved = prefs.getString("ai_chat_history", "[]") ?: "[]"
-        try {
-            val old = JSONArray(saved)
-            for (i in 0 until old.length()) history.put(old.getJSONObject(i))
-            if (history.length() > 0) renderHistory()
-        } catch (_: Exception) { }
+        window.statusBarColor = Color.WHITE
+        window.navigationBarColor = Color.WHITE
+        window.decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR or View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
+        window.setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
+        buildScreen()
+        loadHistory()
+        val prefill = intent.getStringExtra("prefill_message").orEmpty()
+        if (prefill.isNotBlank()) { composer.setText(prefill); composer.setSelection(composer.text.length) }
+        if (intent.getBooleanExtra("open_image", false)) showStatus("إنشاء الصور غير متاح حالياً على الخادم المجاني.")
     }
 
-    private fun button(label: String, action: () -> Unit): Button =
-        Button(this).apply { text = label; setOnClickListener { action() } }
+    private fun buildScreen() {
+        val root = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setBackgroundColor(Color.WHITE) }
+        val header = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
+            setPadding(16, 10, 16, 10); setBackgroundColor(Color.WHITE)
+        }
+        header.addView(roundIcon("☰", 46) { showMenu() })
+        header.addView(TextView(this).apply {
+            text = "HASSAN AI"; textSize = 17f; setTextColor(ink); typeface = Typeface.DEFAULT_BOLD
+            gravity = Gravity.CENTER; background = rounded(Color.rgb(239,245,255), 30, Color.TRANSPARENT)
+            setPadding(16, 12, 16, 12)
+        }, LinearLayout.LayoutParams(0, -2, 1f).apply { leftMargin = 10; rightMargin = 10 })
+        header.addView(roundIcon("✎", 46) { newChat() })
+        header.addView(roundIcon("⋮", 46) { showMenu() })
+        root.addView(header)
 
-    // Public service address is an implementation detail, not a secret.
-    // Provider API keys remain exclusively in the server environment.
-    private fun baseUrl(): String = "https://hidden-sound-7b9d.hassan-ai-backend.workers.dev"
+        status = TextView(this).apply { textSize = 12f; setTextColor(grey); setPadding(20,2,20,5); visibility = View.GONE }
+        root.addView(status)
+        scroll = ScrollView(this).apply { isFillViewport = true; clipToPadding = false; setBackgroundColor(Color.WHITE) }
+        transcript = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(18,20,18,18) }
+        scroll.addView(transcript, ScrollView.LayoutParams(-1,-2))
+        root.addView(scroll, LinearLayout.LayoutParams(-1,0,1f))
+
+        welcome = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER; setPadding(18,24,18,30) }
+        welcome.addView(TextView(this).apply {
+            text = "✦"; textSize = 38f; gravity = Gravity.CENTER; setTextColor(blue)
+            background = rounded(Color.rgb(239,245,255), 48, Color.TRANSPARENT)
+        }, LinearLayout.LayoutParams(76,76).apply { bottomMargin = 18 })
+        welcome.addView(TextView(this).apply {
+            text = "كيف يمكنني مساعدتك؟"; textSize = 23f; setTextColor(ink)
+            typeface = Typeface.DEFAULT_BOLD; gravity = Gravity.CENTER
+        })
+        welcome.addView(TextView(this).apply {
+            text = "اكتب رسالتك أو تحدث مع HASSAN AI"; textSize = 14f; setTextColor(grey)
+            gravity = Gravity.CENTER; setPadding(0,8,0,20)
+        })
+        listOf("اشرح لي موضوعاً", "ساعدني في الكتابة", "ترجم نصاً").forEach { value ->
+            welcome.addView(TextView(this).apply {
+                text = value; textSize = 14f; setTextColor(ink); gravity = Gravity.CENTER
+                background = rounded(Color.WHITE,24,Color.rgb(230,232,236)); setPadding(16,12,16,12)
+                setOnClickListener { composer.setText(value); composer.setSelection(composer.text.length) }
+            }, LinearLayout.LayoutParams(-2,-2).apply { bottomMargin = 9 })
+        }
+        transcript.addView(welcome)
+
+        val footer = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(14,8,14,12); setBackgroundColor(Color.WHITE); elevation = 8f }
+        val pill = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; setPadding(8,6,8,6)
+            background = rounded(Color.WHITE,32,Color.rgb(225,228,233))
+        }
+        pill.addView(roundIcon("+",42) { chooseAttachment() })
+        composer = EditText(this).apply {
+            hint = "اسأل HASSAN AI"; textSize = 16f; setTextColor(ink); setHintTextColor(grey)
+            background = null; minLines = 1; maxLines = 5; gravity = Gravity.CENTER_VERTICAL
+            setPadding(10,8,8,8); imeOptions = EditorInfo.IME_ACTION_SEND
+            inputType = android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_FLAG_CAP_SENTENCES or android.text.InputType.TYPE_TEXT_FLAG_MULTI_LINE
+            setOnEditorActionListener { _, action, _ -> if (action == EditorInfo.IME_ACTION_SEND) { sendMessage(); true } else false }
+        }
+        pill.addView(composer, LinearLayout.LayoutParams(0,-2,1f))
+        pill.addView(roundIcon("🎙",42) { startSpeechInput() })
+        sendButton = roundIcon("◖",44) { if (composer.text.isNullOrBlank()) startSpeechInput() else sendMessage() }
+        sendButton.background = rounded(blue,28,Color.TRANSPARENT); sendButton.setTextColor(Color.WHITE)
+        pill.addView(sendButton)
+        composer.addTextChangedListener(object : TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) { sendButton.text = if (s.isNullOrBlank()) "◖" else "➤" }
+            override fun afterTextChanged(s: Editable?) {}
+        })
+        footer.addView(pill)
+        footer.addView(TextView(this).apply {
+            text = "قد يخطئ HASSAN AI؛ تحقّق من المعلومات المهمة."; textSize = 10f
+            setTextColor(Color.rgb(145,149,157)); gravity = Gravity.CENTER; setPadding(0,7,0,0)
+        })
+        root.addView(footer)
+        setContentView(root)
+    }
+
+    private fun roundIcon(value:String, size:Int, action:()->Unit) = TextView(this).apply {
+        text=value; textSize=if(value=="🎙")18f else 25f; gravity=Gravity.CENTER; setTextColor(ink)
+        background=rounded(Color.rgb(247,248,250),size,Color.TRANSPARENT)
+        setOnClickListener { action() }
+        layoutParams=LinearLayout.LayoutParams(size,size).apply { leftMargin=2; rightMargin=2 }
+    }
+    private fun rounded(fill:Int,radius:Int,stroke:Int)=GradientDrawable().apply {
+        setColor(fill); cornerRadius=radius.toFloat(); if(stroke!=Color.TRANSPARENT)setStroke(1,stroke)
+    }
+    private fun showMenu() {
+        android.app.AlertDialog.Builder(this).setItems(arrayOf("محادثة جديدة","إعدادات الخدمات","حول HASSAN AI")) { _, which ->
+            when(which) { 0 -> newChat(); 1 -> startActivity(Intent(this,MainActivity::class.java)); 2 -> showStatus("HASSAN AI — مساعدك الذكي.") }
+        }.show()
+    }
+    private fun newChat() {
+        while(history.length()>0)history.remove(0)
+        prefs.edit().remove("ai_chat_history").apply()
+        transcript.removeAllViews(); transcript.addView(welcome)
+        showStatus("بدأت محادثة جديدة.")
+    }
+    private fun showStatus(value:String) { status.text=value; status.visibility=View.VISIBLE }
+
+    private fun addBubble(message:String,user:Boolean) {
+        val row=LinearLayout(this).apply { orientation=LinearLayout.HORIZONTAL; gravity=if(user)Gravity.END else Gravity.START; setPadding(0,5,0,5) }
+        val bubble=TextView(this).apply {
+            text=message; textSize=16f; setTextColor(if(user)Color.WHITE else ink); setPadding(15,12,15,12)
+            background=rounded(if(user)Color.rgb(49,91,190) else Color.rgb(245,246,248),20,Color.TRANSPARENT)
+        }
+        row.addView(bubble,LinearLayout.LayoutParams((resources.displayMetrics.widthPixels*0.82f).toInt(),-2))
+        transcript.addView(row)
+    }
+    private fun renderHistory() {
+        transcript.removeAllViews()
+        if(history.length()==0){transcript.addView(welcome);return}
+        for(i in 0 until history.length()){
+            val item=history.optJSONObject(i)?:continue
+            addBubble(item.optString("content"),item.optString("role")=="user")
+        }
+        scroll.post { scroll.fullScroll(View.FOCUS_DOWN) }
+    }
+    private fun loadHistory() {
+        try { val old=JSONArray(prefs.getString("ai_chat_history","[]")?:"[]"); for(i in 0 until old.length())history.put(old.getJSONObject(i)); renderHistory() } catch(_:Exception){}
+    }
+    private fun saveHistory() { while(history.length()>40)history.remove(0); prefs.edit().putString("ai_chat_history",history.toString()).apply() }
 
     private fun sendMessage() {
-        val message = prompt.text.toString().trim()
-        val base = baseUrl()
-        if (message.isBlank()) { status.text = "اكتب سؤالك أولاً."; return }
-        if (!base.startsWith("https://")) { status.text = "الخدمة غير متاحة حالياً. حاول لاحقاً."; return }
-        prompt.setText("")
-        history.put(JSONObject().put("role", "user").put("content", message))
-        renderHistory()
-        status.text = "جارٍ إرسال السؤال إلى خادم الذكاء الاصطناعي…"
+        val message=composer.text.toString().trim(); if(message.isBlank())return
+        composer.setText("")
+        if(history.length()==0)transcript.removeAllViews()
+        history.put(JSONObject().put("role","user").put("content",message)); addBubble(message,true); saveHistory()
+        val loading=TextView(this).apply { text="HASSAN AI يكتب الآن…"; textSize=14f; setTextColor(grey); setPadding(8,12,8,12) }
+        transcript.addView(loading); scroll.post { scroll.fullScroll(View.FOCUS_DOWN) }; showStatus("جارٍ الاتصال بالمساعد الذكي…")
         Thread {
             try {
-                val body = JSONObject().put("message", message).put("history", history)
-                val response = request("$base/chat", body)
-                val reply = response.optString("reply", "")
-                if (reply.isBlank()) throw IllegalStateException("لم يُرجع الخادم الحقل reply.")
+                val response=request(baseUrl()+"/api/chat",JSONObject().put("message",message).put("history",history))
+                val reply=response.optString("reply","")
+                if(reply.isBlank())throw IllegalStateException(response.optString("error","لم يصل رد من الخادم."))
                 runOnUiThread {
-                    history.put(JSONObject().put("role", "assistant").put("content", reply))
-                    saveHistory()
-                    renderHistory()
-                    status.text = "وصل الرد من الخادم."
+                    transcript.removeView(loading); history.put(JSONObject().put("role","assistant").put("content",reply))
+                    saveHistory(); addBubble(reply,false); scroll.post { scroll.fullScroll(View.FOCUS_DOWN) }; showStatus("متصل")
                 }
-            } catch (e: Exception) {
-                runOnUiThread { status.text = "تعذر الحصول على إجابة: " + (e.message ?: "خطأ اتصال") }
+            } catch(e:Exception) {
+                runOnUiThread {
+                    transcript.removeView(loading)
+                    addBubble("تعذر الحصول على الرد: "+(e.message?:"خطأ اتصال")+". حاول مرة أخرى.",false)
+                    scroll.post { scroll.fullScroll(View.FOCUS_DOWN) }; showStatus("تعذر الاتصال بالخادم.")
+                }
             }
         }.start()
     }
-
-    private fun generateImage(description: String) {
-        val base = baseUrl()
-        if (description.isBlank()) { status.text = "اكتب وصف الصورة أولاً."; return }
-        if (!base.startsWith("https://")) { status.text = "أضف رابط خادم HTTPS أولاً."; return }
-        status.text = "جارٍ طلب إنشاء الصورة…"
-        Thread {
-            try {
-                val response = request("$base/images", JSONObject().put("prompt", description))
-                val imageBase64 = response.optString("image_base64", "")
-                if (imageBase64.isBlank()) throw IllegalStateException("الخادم لم يُرجع بيانات الصورة.")
-                val bytes = Base64.decode(imageBase64, Base64.DEFAULT)
-                val bitmap = BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
-                    ?: throw IllegalStateException("تعذر فك بيانات الصورة.")
-                runOnUiThread {
-                    imageView.setImageBitmap(bitmap)
-                    status.text = "تم استلام الصورة من الخادم."
-                }
-            } catch (e: Exception) {
-                runOnUiThread { status.text = "تعذر إنشاء الصورة: " + (e.message ?: "خطأ اتصال") }
-            }
-        }.start()
-    }
-
-    private fun request(url: String, payload: JSONObject): JSONObject {
-        val connection = (URL(url).openConnection() as HttpURLConnection).apply {
-            requestMethod = "POST"
-            connectTimeout = 20000
-            readTimeout = 60000
-            doOutput = true
-            setRequestProperty("Content-Type", "application/json; charset=utf-8")
-            setRequestProperty("Accept", "application/json")
+    private fun baseUrl()="https://hidden-sound-7b9d.hassan-ai-backend.workers.dev"
+    private fun request(url:String,payload:JSONObject):JSONObject {
+        val c=(URL(url).openConnection() as HttpURLConnection).apply {
+            requestMethod="POST"; connectTimeout=20000; readTimeout=60000; doOutput=true
+            setRequestProperty("Content-Type","application/json; charset=utf-8"); setRequestProperty("Accept","application/json")
         }
         try {
-            connection.outputStream.use { it.write(payload.toString().toByteArray(Charsets.UTF_8)) }
-            val code = connection.responseCode
-            val stream = if (code in 200..299) connection.inputStream else connection.errorStream
-            val text = stream?.bufferedReader(Charsets.UTF_8)?.use { it.readText() } ?: ""
-            if (code !in 200..299) throw IllegalStateException("HTTP $code: " + text.take(250))
-            return JSONObject(text)
-        } finally { connection.disconnect() }
+            c.outputStream.use { it.write(payload.toString().toByteArray(Charsets.UTF_8)) }
+            val code=c.responseCode; val stream=if(code in 200..299)c.inputStream else c.errorStream
+            val body=stream?.bufferedReader(Charsets.UTF_8)?.use{it.readText()}?:""
+            val result=try{JSONObject(body)}catch(_:Exception){JSONObject().put("error",body)}
+            if(code !in 200..299)throw IllegalStateException(result.optString("error","HTTP "+code))
+            return result
+        } finally { c.disconnect() }
     }
-
-    private fun saveHistory() {
-        while (history.length() > 40) history.remove(0)
-        prefs.edit().putString("ai_chat_history", history.toString()).apply()
+    private fun startSpeechInput() {
+        try {
+            startActivityForResult(Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
+                putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL,RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+                putExtra(RecognizerIntent.EXTRA_LANGUAGE,Locale.getDefault().toLanguageTag())
+                putExtra(RecognizerIntent.EXTRA_PROMPT,"تحدث إلى HASSAN AI")
+            },speechRequest)
+        } catch(_:Exception){showStatus("التعرف الصوتي غير متاح على هذا الجهاز.")}
     }
-
-    private fun renderHistory() {
-        val lines = ArrayList<String>()
-        for (i in 0 until history.length()) {
-            val item = history.optJSONObject(i) ?: continue
-            val who = if (item.optString("role") == "user") "أنت" else "HASSAN AI"
-            lines.add("$who:\n" + item.optString("content"))
-        }
-        transcript.text = lines.joinToString("\n\n")
-        saveHistory()
+    private fun chooseAttachment() {
+        android.app.AlertDialog.Builder(this).setItems(arrayOf("اختيار صورة أو ملف","إنشاء صورة")){_,which->
+            if(which==0){
+                try{startActivityForResult(Intent(Intent.ACTION_GET_CONTENT).apply{type="*/*";addCategory(Intent.CATEGORY_OPENABLE)},attachRequest)}
+                catch(_:Exception){showStatus("تعذر فتح مدير الملفات.")}
+            }else showStatus("إنشاء الصور متوقف حالياً على الخادم المجاني، ولن يتم استخدام خدمة مدفوعة.")
+        }.show()
+    }
+    override fun onActivityResult(requestCode:Int,resultCode:Int,data:Intent?){
+        super.onActivityResult(requestCode,resultCode,data); if(resultCode!=RESULT_OK)return
+        if(requestCode==speechRequest){
+            val spoken=data?.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS)?.firstOrNull().orEmpty()
+            if(spoken.isNotBlank()){composer.setText(spoken);composer.setSelection(composer.text.length);sendMessage()}
+        }else if(requestCode==attachRequest)showStatus("تم اختيار ملف. إرسال المرفقات إلى الخادم غير مدعوم بعد.")
     }
 }
 '''
 chat_path = root / "java/com/hassanai/assistant/AiChatActivity.kt"
 chat_path.parent.mkdir(parents=True, exist_ok=True)
 chat_path.write_text(chat, encoding="utf-8")
-print("Added manual AI chat + image request screen, configurable HTTPS backend, and 10 notification service entries.")
+print("Installed ChatGPT-like white chat UI with message bubbles, fixed composer, voice input, and live free backend.")
