@@ -90,7 +90,6 @@ class AiChatActivity : Activity() {
     private lateinit var scroll: ScrollView
     private lateinit var composer: EditText
     private lateinit var status: TextView
-    private lateinit var sendButton: TextView
     private lateinit var welcome: LinearLayout
     private val history = JSONArray()
     private val ink = Color.rgb(25, 28, 35)
@@ -187,22 +186,10 @@ class AiChatActivity : Activity() {
         }
         card.addView(composer,LinearLayout.LayoutParams(-1,-2))
         val actions=LinearLayout(this).apply{orientation=LinearLayout.HORIZONTAL;gravity=Gravity.CENTER_VERTICAL}
-        actions.addView(roundIcon("+",40){chooseAttachment()})
-        actions.addView(TextView(this).apply{
-            text="الأدوات";textSize=13f;setTextColor(grey);gravity=Gravity.CENTER
-            setPadding(12,8,12,8);background=rounded(Color.rgb(247,248,250),24,Color.TRANSPARENT)
-            setOnClickListener{showMenu()}
-        })
+        val attachButton=roundIcon("+",40){chooseAttachment()}
+        attachButton.translationY=-4f
+        actions.addView(attachButton)
         actions.addView(View(this),LinearLayout.LayoutParams(0,1,1f))
-        actions.addView(roundIcon("🎙",40){startSpeechInput()})
-        sendButton=roundIcon("➤",42){if(composer.text.isNullOrBlank())startSpeechInput() else sendMessage()}
-        sendButton.background=rounded(blue,30,Color.TRANSPARENT);sendButton.setTextColor(Color.WHITE)
-        actions.addView(sendButton)
-        composer.addTextChangedListener(object:TextWatcher{
-            override fun beforeTextChanged(s:CharSequence?,start:Int,count:Int,after:Int){}
-            override fun onTextChanged(s:CharSequence?,start:Int,before:Int,count:Int){sendButton.text=if(s.isNullOrBlank())"◖" else "➤"}
-            override fun afterTextChanged(s:Editable?){}
-        })
         card.addView(actions)
         footer.addView(card)
         footer.addView(TextView(this).apply{
