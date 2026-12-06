@@ -1,10 +1,10 @@
 const FREE_CHAT_MODELS = new Set([
-  "@cf/openai/gpt-oss-120b",
+  "@cf/zai-org/glm-4.7-flash",
   "@cf/zai-org/glm-4.7-flash",
   "@cf/google/gemma-4-26b-a4b-it",
   "@cf/nvidia/nemotron-3-120b-a12b"
 ]);
-const DEFAULT_MODEL = "@cf/openai/gpt-oss-120b";
+const DEFAULT_MODEL = "@cf/zai-org/glm-4.7-flash";
 
 function corsHeaders() {
   return {
