@@ -6,5 +6,5 @@ compatibility_date = "2026-11-27"
 binding = "AI"
 
 [vars]
-TEXT_MODEL = "@cf/google/gemma-4-26b-a4b-it"
+TEXT_MODEL = "@cf/openai/gpt-oss-120b"
 IMAGE_MODEL = "@cf/black-forest-labs/flux-1-schnell"
