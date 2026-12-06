@@ -114,36 +114,36 @@ class AiChatActivity : Activity() {
         val root = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setBackgroundColor(Color.WHITE) }
         val header = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
-            setPadding(16, 10, 16, 10); setBackgroundColor(Color.WHITE)
+            setPadding(10, 5, 10, 5); setBackgroundColor(Color.WHITE)
         }
-        header.addView(roundIcon("☰", 46) { showMenu() })
+        header.addView(roundIcon("☰", 40) { showMenu() })
         header.addView(TextView(this).apply {
-            text = "HASSAN AI"; textSize = 17f; setTextColor(ink); typeface = Typeface.DEFAULT_BOLD
+            text = "HASSAN AI"; textSize = 15f; setTextColor(ink); typeface = Typeface.DEFAULT_BOLD
             gravity = Gravity.CENTER; background = rounded(Color.rgb(239,245,255), 30, Color.TRANSPARENT)
             setPadding(16, 12, 16, 12)
         }, LinearLayout.LayoutParams(0, -2, 1f).apply { leftMargin = 10; rightMargin = 10 })
-        header.addView(roundIcon("✎", 46) { newChat() })
-        header.addView(roundIcon("⋮", 46) { showMenu() })
+        header.addView(roundIcon("✎", 40) { newChat() })
+        header.addView(roundIcon("⋮", 40) { showMenu() })
         root.addView(header)
 
         status = TextView(this).apply { textSize = 12f; setTextColor(grey); setPadding(20,2,20,5); visibility = View.GONE }
         root.addView(status)
         scroll = ScrollView(this).apply { isFillViewport = true; clipToPadding = false; setBackgroundColor(Color.WHITE) }
-        transcript = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(18,20,18,18) }
+        transcript = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(12,10,12,10) }
         scroll.addView(transcript, LinearLayout.LayoutParams(-1,-2))
         root.addView(scroll, LinearLayout.LayoutParams(-1,0,1f))
 
-        welcome = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER; setPadding(18,24,18,30) }
+        welcome = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER; setPadding(12,12,12,14) }
         welcome.addView(TextView(this).apply {
-            text = "✦"; textSize = 38f; gravity = Gravity.CENTER; setTextColor(blue)
+            text = "✦"; textSize = 30f; gravity = Gravity.CENTER; setTextColor(blue)
             background = rounded(Color.rgb(239,245,255), 48, Color.TRANSPARENT)
-        }, LinearLayout.LayoutParams(76,76).apply { bottomMargin = 18 })
+        }, LinearLayout.LayoutParams(58,58).apply { bottomMargin = 18 })
         welcome.addView(TextView(this).apply {
-            text = "كيف يمكنني مساعدتك؟"; textSize = 23f; setTextColor(ink)
+            text = "كيف يمكنني مساعدتك؟"; textSize = 20f; setTextColor(ink)
             typeface = Typeface.DEFAULT_BOLD; gravity = Gravity.CENTER
         })
         welcome.addView(TextView(this).apply {
-            text = "اكتب رسالتك أو تحدث مع HASSAN AI"; textSize = 14f; setTextColor(grey)
+            text = "اكتب رسالتك أو تحدث مع HASSAN AI"; textSize = 12f; setTextColor(grey)
             gravity = Gravity.CENTER; setPadding(0,8,0,20)
         })
         listOf("اشرح لي موضوعاً", "ساعدني في الكتابة", "ترجم نصاً").forEach { value ->
@@ -155,22 +155,22 @@ class AiChatActivity : Activity() {
         }
         transcript.addView(welcome)
 
-        val footer = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(14,8,14,12); setBackgroundColor(Color.WHITE); elevation = 8f }
+        val footer = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(8,4,8,6); setBackgroundColor(Color.WHITE); elevation = 8f }
         val pill = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; setPadding(8,6,8,6)
+            orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; setPadding(4,3,4,3)
             background = rounded(Color.WHITE,32,Color.rgb(225,228,233))
         }
-        pill.addView(roundIcon("+",42) { chooseAttachment() })
+        pill.addView(roundIcon("+",38) { chooseAttachment() })
         composer = EditText(this).apply {
             hint = "اسأل HASSAN AI"; textSize = 16f; setTextColor(ink); setHintTextColor(grey)
-            background = null; minLines = 1; maxLines = 5; gravity = Gravity.CENTER_VERTICAL
-            setPadding(10,8,8,8); imeOptions = EditorInfo.IME_ACTION_SEND
+            background = null; minLines = 1; maxLines = 4; gravity = Gravity.CENTER_VERTICAL
+            setPadding(6,4,6,4); imeOptions = EditorInfo.IME_ACTION_SEND
             inputType = android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_FLAG_CAP_SENTENCES or android.text.InputType.TYPE_TEXT_FLAG_MULTI_LINE
             setOnEditorActionListener { _, action, _ -> if (action == EditorInfo.IME_ACTION_SEND) { sendMessage(); true } else false }
         }
         pill.addView(composer, LinearLayout.LayoutParams(0,-2,1f))
-        pill.addView(roundIcon("🎙",42) { startSpeechInput() })
-        sendButton = roundIcon("◖",44) { if (composer.text.isNullOrBlank()) startSpeechInput() else sendMessage() }
+        pill.addView(roundIcon("🎙",38) { startSpeechInput() })
+        sendButton = roundIcon("◖",40) { if (composer.text.isNullOrBlank()) startSpeechInput() else sendMessage() }
         sendButton.background = rounded(blue,28,Color.TRANSPARENT); sendButton.setTextColor(Color.WHITE)
         pill.addView(sendButton)
         composer.addTextChangedListener(object : TextWatcher {
@@ -181,7 +181,7 @@ class AiChatActivity : Activity() {
         footer.addView(pill)
         footer.addView(TextView(this).apply {
             text = "قد يخطئ HASSAN AI؛ تحقّق من المعلومات المهمة."; textSize = 10f
-            setTextColor(Color.rgb(145,149,157)); gravity = Gravity.CENTER; setPadding(0,7,0,0)
+            setTextColor(Color.rgb(145,149,157)); gravity = Gravity.CENTER; setPadding(0,3,0,0)
         })
         root.addView(footer)
         setContentView(root)
