@@ -49,7 +49,11 @@ class MainActivity : Activity() {
         Service("Microsoft Teams","com.microsoft.teams","teams"),
         Service("رسائل الهاتف SMS","com.google.android.apps.messaging","sms")
     )
-    override fun onCreate(savedInstanceState:Bundle?){super.onCreate(savedInstanceState);render()}
+    override fun onCreate(savedInstanceState:Bundle?){
+        super.onCreate(savedInstanceState)
+        if(intent.getBooleanExtra("show_settings",false)){page="settings";render()}
+        else {startActivity(Intent(this,AiChatActivity::class.java));finish()}
+    }
     override fun onResume(){super.onResume();if(::root.isInitialized && page=="settings")render()}
 
     private fun render(){
@@ -139,7 +143,7 @@ class MainActivity : Activity() {
         b.addView(txt("خيارات القراءة",18f,Color.WHITE,true))
         settingSwitch(b,"قراءة محتوى الإشعارات بالصوت","speak",true)
         settingSwitch(b,"قراءة اسم المرسل قبل الرسالة","read_sender",true)
-        b.addView(tile("العودة إلى الواجهة الرئيسية","إغلاق الإعدادات"){page="home";render()})
+        b.addView(tile("العودة إلى المحادثة","إغلاق الإعدادات"){finish()})
         b.addView(txt("ملاحظة: هذه الإعدادات تخص معاينات الإشعارات المتاحة فقط. لا تفتح الرسائل الخاصة داخل الحسابات ولا ترسل ردوداً تلقائية.",12f,muted))
     }
     private fun settingSwitch(b:LinearLayout,title:String,key:String,default:Boolean){
