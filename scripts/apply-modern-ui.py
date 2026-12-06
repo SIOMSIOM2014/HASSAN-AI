@@ -130,7 +130,8 @@ class MainActivity : Activity() {
             labels.addView(txt(if(installed(s.pkg))"التطبيق موجود على الهاتف" else "غير مثبت على الهاتف",11f,muted))
             row.addView(labels,LinearLayout.LayoutParams(0,-2,1f))
             row.addView(Switch(this).apply{
-                isChecked=prefs.getBoolean("enabled_"+s.key,true)
+                isChecked=prefs.getBoolean("enabled_"+s.key,installed(s.pkg))
+                isEnabled=installed(s.pkg)
                 setOnCheckedChangeListener{_,v->prefs.edit().putBoolean("enabled_"+s.key,v).apply()}
             })
             b.addView(row,LinearLayout.LayoutParams(-1,-2).apply{bottomMargin=7})
