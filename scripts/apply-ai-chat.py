@@ -69,6 +69,8 @@ import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
+import android.os.Build
+import android.view.WindowInsets
 import android.speech.RecognizerIntent
 import android.text.Editable
 import android.text.TextWatcher
@@ -103,6 +105,9 @@ class AiChatActivity : Activity() {
         window.navigationBarColor = Color.WHITE
         window.decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR or View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
         window.setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            window.setDecorFitsSystemWindows(false)
+        }
         buildScreen()
         loadHistory()
         val prefill = intent.getStringExtra("prefill_message").orEmpty()
@@ -112,6 +117,17 @@ class AiChatActivity : Activity() {
 
     private fun buildScreen() {
         val root = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setBackgroundColor(Color.WHITE) }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            root.setOnApplyWindowInsetsListener { view, insets ->
+                val bars = insets.getInsets(WindowInsets.Type.systemBars())
+                val ime = insets.getInsets(WindowInsets.Type.ime())
+                val bottomInset = maxOf(bars.bottom, ime.bottom)
+                view.setPadding(0, bars.top, 0, bottomInset)
+                insets
+            }
+        } else {
+            root.fitsSystemWindows = true
+        }
         val header = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
             setPadding(12, 8, 12, 8); setBackgroundColor(Color.WHITE)
@@ -164,6 +180,7 @@ class AiChatActivity : Activity() {
         composer=EditText(this).apply{
             hint="اسأل HASSAN AI";textSize=16f;setTextColor(ink);setHintTextColor(Color.rgb(135,139,147))
             background=null;minLines=1;maxLines=5;gravity=Gravity.TOP or Gravity.START
+            showSoftInputOnFocus=true
             setPadding(5,5,5,7);imeOptions=EditorInfo.IME_ACTION_SEND
             inputType=android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_FLAG_CAP_SENTENCES or android.text.InputType.TYPE_TEXT_FLAG_MULTI_LINE
             setOnEditorActionListener{_,action,_ -> if(action==EditorInfo.IME_ACTION_SEND){sendMessage();true}else false}
