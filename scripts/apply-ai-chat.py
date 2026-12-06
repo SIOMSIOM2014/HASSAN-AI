@@ -129,7 +129,7 @@ class AiChatActivity : Activity() {
         root.addView(status)
         scroll = ScrollView(this).apply { isFillViewport = true; clipToPadding = false; setBackgroundColor(Color.WHITE) }
         transcript = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(18,20,18,18) }
-        scroll.addView(transcript, ScrollView.LayoutParams(-1,-2))
+        scroll.addView(transcript, LinearLayout.LayoutParams(-1,-2))
         root.addView(scroll, LinearLayout.LayoutParams(-1,0,1f))
 
         welcome = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER; setPadding(18,24,18,30) }
