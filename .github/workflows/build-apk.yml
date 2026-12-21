@@ -21,6 +21,8 @@ jobs:
         run: python3 scripts/apply-local-history.py
       - name: Validate AI backend JavaScript
         run: node --check backend/worker.js
+      - name: Run HASSAN AI backend smoke tests
+        run: node scripts/test-backend.mjs
       - name: Apply AI chat, image request screen, and additional notification services
         run: python3 scripts/apply-ai-chat.py
       - name: Apply modern three-screen UI and private settings page
