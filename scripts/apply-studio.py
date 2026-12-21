@@ -8,7 +8,7 @@ web = Path("web")
 assets = root / "assets/studio"
 if not main.exists() or not manifest.exists():
     raise SystemExit("Restored Android app source is missing.")
-for name in ("index.html", "game.html", "skywatch.html", "manifest.webmanifest", "sw.js"):
+for name in ("index.html", "game.html", "skywatch.html", "manifest.webmanifest", "sw.js", "icon.svg"):
     if not (web / name).exists():
         raise SystemExit(f"Missing web experience asset: {name}")
 assets.mkdir(parents=True, exist_ok=True)
