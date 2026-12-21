@@ -16,8 +16,8 @@ assert all(name in sky for name in ("ترومسو", "لا بالما", "تكسا
 assert "ArrowRight" in sky and "ArrowLeft" in sky and "touchend" in sky
 inline = re.findall(r'<script>(.*?)</script>', parking, re.S)
 assert inline, "Parking simulation script missing"
-Path("/tmp/aiglobal-parking.js").write_text("\\n".join(inline), encoding="utf-8")
+Path("/tmp/aiglobal-parking.js").write_text("\n".join(inline), encoding="utf-8")
 inline_sky = re.findall(r'<script>(.*?)</script>', sky, re.S)
 assert inline_sky, "Presentation navigation script missing"
-Path("/tmp/aiglobal-sky.js").write_text("\\n".join(inline_sky), encoding="utf-8")
+Path("/tmp/aiglobal-sky.js").write_text("\n".join(inline_sky), encoding="utf-8")
 print("Studio checks passed: 23-car garage, virtual wallet, unlocks, parking controls, and 10-slide sky presentation.")
