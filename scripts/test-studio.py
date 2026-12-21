@@ -5,7 +5,7 @@ from html.parser import HTMLParser
 game = Path("web/game.html").read_text(encoding="utf-8")
 sky = Path("web/skywatch.html").read_text(encoding="utf-8")
 hub = Path("web/index.html").read_text(encoding="utf-8")
-assert len(re.findall(r"^\['", game, re.M)) >= 24, "Expected at least 24 cars"
+assert game.count("],[") + 1 >= 24, "Expected at least 24 cars"
 assert "function physics(dt)" in game and "state.yaw" in game and "state.slip" in game
 assert "if(wall&&state.collide<=0)" in game, "Collision response missing"
 assert "function reset()" in game and "reward();" in game, "Restart reward banking missing"
