@@ -173,30 +173,44 @@ class AiChatActivity : Activity() {
 
         val footer=LinearLayout(this).apply{orientation=LinearLayout.VERTICAL;setPadding(12,6,12,8);setBackgroundColor(Color.WHITE)}
         val card=LinearLayout(this).apply{
-            orientation=LinearLayout.VERTICAL;setPadding(12,7,10,8)
+            orientation=LinearLayout.HORIZONTAL;gravity=Gravity.CENTER_VERTICAL;setPadding(8,7,8,7)
             background=rounded(Color.WHITE,28,Color.rgb(225,228,233));elevation=3f
         }
+        val attachButton=roundIcon("+",42){chooseAttachment()}
+        card.addView(attachButton,LinearLayout.LayoutParams(42,42).apply{rightMargin=6})
         composer=EditText(this).apply{
-            hint="اسأل HASSAN AI";textSize=16f;setTextColor(ink);setHintTextColor(Color.rgb(135,139,147))
-            background=null;minLines=1;maxLines=5;gravity=Gravity.TOP or Gravity.START
+            hint="اكتب رسالتك إلى HASSAN AI";textSize=16f;setTextColor(ink);setHintTextColor(Color.rgb(135,139,147))
+            background=null;minLines=1;maxLines=5;gravity=Gravity.CENTER_VERTICAL or Gravity.START
             showSoftInputOnFocus=true
-            setPadding(5,5,5,7);imeOptions=EditorInfo.IME_ACTION_SEND
+            setPadding(5,8,5,8);imeOptions=EditorInfo.IME_ACTION_SEND
             inputType=android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_FLAG_CAP_SENTENCES or android.text.InputType.TYPE_TEXT_FLAG_MULTI_LINE
             setOnEditorActionListener{_,action,_ -> if(action==EditorInfo.IME_ACTION_SEND){sendMessage();true}else false}
         }
-        card.addView(composer,LinearLayout.LayoutParams(-1,-2))
-        val actions=LinearLayout(this).apply{orientation=LinearLayout.HORIZONTAL;gravity=Gravity.CENTER_VERTICAL}
-        val attachButton=roundIcon("+",40){chooseAttachment()}
-        attachButton.translationY=-4f
-        actions.addView(attachButton)
-        actions.addView(View(this),LinearLayout.LayoutParams(0,1,1f))
-        card.addView(actions)
+        card.addView(composer,LinearLayout.LayoutParams(0,-2,1f))
+        val micButton=roundIcon("🎙",42){startSpeechInput()}
+        val sendButton=TextView(this).apply{
+            text="➤";textSize=23f;gravity=Gravity.CENTER;setTextColor(Color.WHITE)
+            background=rounded(Color.rgb(16,132,119),42,Color.TRANSPARENT)
+            setOnClickListener{sendMessage()}
+            layoutParams=LinearLayout.LayoutParams(42,42).apply{leftMargin=5}
+            visibility=View.GONE
+        }
+        card.addView(micButton,LinearLayout.LayoutParams(42,42).apply{leftMargin=5})
+        card.addView(sendButton)
+        composer.addTextChangedListener(object:TextWatcher{
+            override fun beforeTextChanged(s:CharSequence?,start:Int,count:Int,after:Int){}
+            override fun onTextChanged(s:CharSequence?,start:Int,before:Int,count:Int){
+                val hasText=!s.isNullOrBlank()
+                sendButton.visibility=if(hasText)View.VISIBLE else View.GONE
+                micButton.visibility=if(hasText)View.GONE else View.VISIBLE
+            }
+            override fun afterTextChanged(s:Editable?){}
+        })
         footer.addView(card)
         footer.addView(TextView(this).apply{
             text="قد يخطئ HASSAN AI؛ تحقّق من المعلومات المهمة.";textSize=10f
             setTextColor(Color.rgb(145,149,157));gravity=Gravity.CENTER;setPadding(0,6,0,0)
         })
-        root.addView(footer)
         setContentView(root)
     }
     private fun roundIcon(value:String, size:Int, action:()->Unit) = TextView(this).apply {
