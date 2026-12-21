@@ -103,7 +103,7 @@ class AiChatActivity : Activity() {
         window.statusBarColor = Color.WHITE
         window.navigationBarColor = Color.WHITE
         window.decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR or View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
-        window.setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
+        window.setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE or android.view.WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_HIDDEN)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
             window.setDecorFitsSystemWindows(false)
         }
@@ -120,7 +120,8 @@ class AiChatActivity : Activity() {
             root.setOnApplyWindowInsetsListener { view, insets ->
                 val bars = insets.getInsets(WindowInsets.Type.systemBars())
                 val ime = insets.getInsets(WindowInsets.Type.ime())
-                val bottomInset = maxOf(bars.bottom, ime.bottom)
+                val imeVisible = insets.isVisible(WindowInsets.Type.ime())
+                val bottomInset = if (imeVisible) ime.bottom else bars.bottom
                 view.setPadding(0, bars.top, 0, bottomInset)
                 insets
             }
@@ -173,24 +174,24 @@ class AiChatActivity : Activity() {
 
         val footer=LinearLayout(this).apply{orientation=LinearLayout.VERTICAL;setPadding(12,6,12,8);setBackgroundColor(Color.WHITE)}
         val card=LinearLayout(this).apply{
-            orientation=LinearLayout.HORIZONTAL;gravity=Gravity.CENTER_VERTICAL;setPadding(8,7,8,7)
-            background=rounded(Color.WHITE,28,Color.rgb(225,228,233));elevation=3f
+            orientation=LinearLayout.HORIZONTAL;gravity=Gravity.BOTTOM;setPadding(12,12,12,12);minimumHeight=(112*resources.displayMetrics.density).toInt()
+            background=rounded(Color.WHITE,30,Color.rgb(225,228,233));elevation=3f
         }
         val attachButton=roundIcon("+",42){chooseAttachment()}
         card.addView(attachButton,LinearLayout.LayoutParams(42,42).apply{rightMargin=6})
         composer=EditText(this).apply{
             hint="اكتب رسالتك إلى HASSAN AI";textSize=16f;setTextColor(ink);setHintTextColor(Color.rgb(135,139,147))
-            background=null;minLines=1;maxLines=5;gravity=Gravity.CENTER_VERTICAL or Gravity.START
+            background=null;minLines=2;maxLines=5;gravity=Gravity.TOP or Gravity.START
             showSoftInputOnFocus=true
             setPadding(5,8,5,8);imeOptions=EditorInfo.IME_ACTION_SEND
             inputType=android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_FLAG_CAP_SENTENCES or android.text.InputType.TYPE_TEXT_FLAG_MULTI_LINE
             setOnEditorActionListener{_,action,_ -> if(action==EditorInfo.IME_ACTION_SEND){sendMessage();true}else false}
         }
         card.addView(composer,LinearLayout.LayoutParams(0,-2,1f))
-        val micButton=roundIcon("🎙",42){startSpeechInput()}
+        val micButton=roundIcon("♩",42){startSpeechInput()}
         val sendButton=TextView(this).apply{
-            text="➤";textSize=23f;gravity=Gravity.CENTER;setTextColor(Color.WHITE)
-            background=rounded(Color.rgb(16,132,119),42,Color.TRANSPARENT)
+            text="≋";textSize=25f;gravity=Gravity.CENTER;setTextColor(Color.WHITE)
+            background=rounded(Color.rgb(112,151,213),48,Color.TRANSPARENT)
             setOnClickListener{sendMessage()}
             layoutParams=LinearLayout.LayoutParams(42,42).apply{leftMargin=5}
             visibility=View.GONE
@@ -201,8 +202,10 @@ class AiChatActivity : Activity() {
             override fun beforeTextChanged(s:CharSequence?,start:Int,count:Int,after:Int){}
             override fun onTextChanged(s:CharSequence?,start:Int,before:Int,count:Int){
                 val hasText=!s.isNullOrBlank()
-                sendButton.visibility=if(hasText)View.VISIBLE else View.GONE
-                micButton.visibility=if(hasText)View.GONE else View.VISIBLE
+                sendButton.text=if(hasText) "➤" else "≋"
+                sendButton.background=rounded(if(hasText) Color.rgb(16,132,119) else Color.rgb(112,151,213),48,Color.TRANSPARENT)
+                sendButton.contentDescription=if(hasText) "إرسال الرسالة" else "بدء المحادثة الصوتية"
+                micButton.visibility=View.VISIBLE
             }
             override fun afterTextChanged(s:Editable?){}
         })
