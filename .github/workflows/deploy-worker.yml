@@ -1,8 +1,8 @@
-name: Deploy AI GLOBAL Worker
+name: Deploy HASSAN AI Worker
 on:
   workflow_dispatch:
   push:
-    branches: [ "main" ]
+    branches: [ "main", "hassan-ai-modern-upgrade" ]
     paths:
       - "backend/**"
       - ".github/workflows/deploy-worker.yml"
@@ -33,7 +33,7 @@ jobs:
           for attempt in 1 2 3 4 5; do
             response="$(curl -fsS https://hidden-sound-7b9d.hassan-ai-backend.workers.dev/health || true)"
             echo "$response"
-            echo "$response" | grep -q '"service":"AI GLOBAL"' && exit 0
+            echo "$response" | grep -q '"service":"HASSAN AI"' && exit 0
             sleep 5
           done
           echo "::error::The deployed health endpoint did not return the AI GLOBAL health response."

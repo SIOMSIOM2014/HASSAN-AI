@@ -1,8 +1,8 @@
-name: Build AI GLOBAL APK
+name: Build HASSAN AI APK
 on:
   workflow_dispatch:
   push:
-    branches: [ "main", "ai-global-game-studio" ]
+    branches: [ "main", "ai-global-game-studio", "hassan-ai-modern-upgrade" ]
 permissions:
   contents: read
 jobs:
@@ -21,6 +21,8 @@ jobs:
         run: python3 scripts/apply-local-history.py
       - name: Validate AI backend JavaScript
         run: node --check backend/worker.js
+      - name: Run HASSAN AI backend smoke tests
+        run: node scripts/test-backend.mjs
       - name: Apply AI chat, image request screen, and additional notification services
         run: python3 scripts/apply-ai-chat.py
       - name: Apply modern three-screen UI and private settings page
@@ -85,15 +87,15 @@ jobs:
                   s = re.sub(r"<application\b", lambda m: m.group(0) + " " + replacement, s, count=1)
           label_pattern = r'android:label="[^"]*"'
           if re.search(label_pattern, s):
-              s = re.sub(label_pattern, 'android:label="AI GLOBAL"', s, count=1)
+              s = re.sub(label_pattern, 'android:label="HASSAN AI"', s, count=1)
           else:
-              s = re.sub(r"<application\b", lambda m: m.group(0) + ' android:label="AI GLOBAL"', s, count=1)
+              s = re.sub(r"<application\b", lambda m: m.group(0) + ' android:label="HASSAN AI"', s, count=1)
           # Ensure both standard and round launcher icon attributes exist.
           for attr in ("icon", "roundIcon"):
               if not re.search(rf'android:{attr}="[^"]*"', s):
                   s = re.sub(r"<application\b", lambda m: m.group(0) + f' android:{attr}="@drawable/hassan_ai_launcher"', s, count=1)
           manifest.write_text(s, encoding="utf-8")
-          print(f"Launcher icon and AI GLOBAL app label installed through {manifest}")
+          print(f"Launcher icon and HASSAN AI app label installed through {manifest}")
           PY
       - name: Align Java and Kotlin JVM targets
         run: |
@@ -143,6 +145,6 @@ jobs:
           echo "APK exists and both launcher icon references are configured."
       - uses: actions/upload-artifact@v4
         with:
-          name: AI-GLOBAL-debug-apk
+          name: HASSAN-AI-debug-apk
           path: app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
