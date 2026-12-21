@@ -41,6 +41,8 @@ class AiStudioActivity : Activity() {
         web.settings.domStorageEnabled = true
         web.settings.mediaPlaybackRequiresUserGesture = true
         web.settings.allowFileAccess = true
+        web.settings.allowFileAccessFromFileURLs = true
+        web.settings.allowUniversalAccessFromFileURLs = true
         web.settings.allowContentAccess = false
         web.settings.javaScriptCanOpenWindowsAutomatically = false
         web.settings.setSupportMultipleWindows(false)
