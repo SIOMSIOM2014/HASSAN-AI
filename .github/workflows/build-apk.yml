@@ -2,7 +2,7 @@ name: Build AI GLOBAL APK
 on:
   workflow_dispatch:
   push:
-    branches: [ "main", "ai-global-game-studio" ]
+    branches: [ "main", "ai-global-game-studio", "hassan-ai-modern-upgrade" ]
 permissions:
   contents: read
 jobs:
