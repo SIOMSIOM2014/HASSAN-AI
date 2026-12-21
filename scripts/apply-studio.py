@@ -8,11 +8,11 @@ web = Path("web")
 assets = root / "assets/studio"
 if not main.exists() or not manifest.exists():
     raise SystemExit("Restored Android app source is missing.")
-for name in ("index.html", "game.html", "skywatch.html", "manifest.webmanifest", "sw.js", "icon.svg"):
+for name in ("index.html", "parking.html", "skywatch.html", "manifest.webmanifest", "sw.js", "icon.svg"):
     if not (web / name).exists():
         raise SystemExit(f"Missing web experience asset: {name}")
 assets.mkdir(parents=True, exist_ok=True)
-for name in ("index.html", "game.html", "skywatch.html", "manifest.webmanifest", "sw.js"):
+for name in ("index.html", "parking.html", "skywatch.html", "manifest.webmanifest", "sw.js"):
     shutil.copy2(web / name, assets / name)
 
 activity = root / "java/com/hassanai/assistant/AiStudioActivity.kt"
@@ -56,7 +56,7 @@ class AiStudioActivity : Activity() {
         }
         setContentView(FrameLayout(this).apply { addView(web, FrameLayout.LayoutParams(-1, -1)) })
         val page = intent.getStringExtra("studio_page") ?: "index.html"
-        val allowed = setOf("index.html", "game.html", "skywatch.html")
+        val allowed = setOf("index.html", "parking.html", "skywatch.html")
         if (page !in allowed) {
             Toast.makeText(this, "الصفحة المطلوبة غير متاحة", Toast.LENGTH_SHORT).show()
             finish()
@@ -79,7 +79,7 @@ if "AiStudioActivity" not in s:
     if anchor not in s:
         raise SystemExit("Home screen insertion point not found; no partial Android UI patch applied.")
     addition = anchor + '''
-        b.addView(tile("🏎️  لعبة طوكيو للانجراف","24 سيارة قابلة للفتح • اكسب عملات افتراضية"){openStudio("game.html")})
+        b.addView(tile("🚘  أكاديمية الركن","23 سيارة • مهام ركن ومكافآت افتراضية"){openStudio("parking.html")})
         b.addView(tile("🌌  مستكشف السماء","عرض فلكي تفاعلي من 10 شرائح وست وجهات"){openStudio("skywatch.html")})
         b.addView(tile("✦  AI GLOBAL Studio","افتح مركز الألعاب والعروض"){openStudio("index.html")})'''
     s = s.replace(anchor, addition, 1)
@@ -93,4 +93,4 @@ if "android.permission.INTERNET" not in m:
 if 'android:name=".AiStudioActivity"' not in m:
     m = m.replace("</application>", '        <activity android:name=".AiStudioActivity" android:exported="false" android:hardwareAccelerated="true" />\n    </application>', 1)
 manifest.write_text(m, encoding="utf-8")
-print("AI GLOBAL Studio game and skywatch assets copied and Android WebView activity installed.")
+print("AI GLOBAL Studio parking academy and skywatch assets copied and Android WebView activity installed.")
