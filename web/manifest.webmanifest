@@ -1,24 +1,13 @@
 {
-  "name": "AI GLOBAL Drift Garage and Sky Explorer",
+  "name": "AI GLOBAL Parking Academy and Sky Explorer",
   "short_name": "AI GLOBAL",
-  "description": "Tokyo drift garage game and interactive skywatching presentation",
-  "start_url": "./game.html",
+  "description": "AI assistant, safe parking academy with 23 cars, and interactive skywatching presentation",
+  "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "any",
   "background_color": "#080d1b",
   "theme_color": "#080d1b",
-  "categories": [
-    "games",
-    "education",
-    "entertainment"
-  ],
-  "icons": [
-    {
-      "src": "icon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
-      "purpose": "any maskable"
-    }
-  ]
+  "categories": ["education", "games", "utilities"],
+  "icons": [{"src":"icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]
 }
