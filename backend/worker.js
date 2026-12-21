@@ -39,6 +39,30 @@ async function moderate(input, env) {
   return verdict.startsWith("unsafe") || verdict.includes("\\nunsafe");
 }
 
+function capabilityReport(env) {
+  return {
+    product: "HASSAN AI",
+    version: "upgrade-preview",
+    providerConfigured: Boolean(env.AI),
+    features: [
+      { id: "assistant-chat", name: "AI conversation", status: env.AI ? "available" : "needs-provider", endpoint: "/chat" },
+      { id: "translation", name: "Text translation", status: env.AI ? "available" : "needs-provider", endpoint: "/translate" },
+      { id: "model-selection", name: "Approved free model selection", status: env.AI ? "available" : "needs-provider", endpoint: "/models" },
+      { id: "image-generation", name: "Image generation", status: "unavailable", reason: "Provider access and account quota have not yet been verified." },
+      { id: "voice", name: "Voice conversation", status: "android-client-integration-required" },
+      { id: "web-search", name: "Live web search with citations", status: "integration-required" },
+      { id: "file-tools", name: "PDF, Word and spreadsheet tools", status: "integration-required" },
+      { id: "video-studio", name: "Storyboard and video export", status: "integration-required" },
+      { id: "social-publishing", name: "Social account management", status: "official-oauth-and-provider-approval-required" },
+      { id: "cloud-memory", name: "Cross-device synchronized memory", status: "secure-account-storage-required" },
+      { id: "learning", name: "Structured coding and AI learning", status: "curriculum-module-required" },
+      { id: "admin-console", name: "Administration and analytics dashboard", status: "web-console-required" }
+    ],
+    models: [...FREE_CHAT_MODELS],
+    paidFallback: false
+  };
+}
+
 export default {
   async fetch(request, env) {
     if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: corsHeaders() });
@@ -48,12 +72,22 @@ export default {
     if (request.method === "GET" && (path === "/health" || path === "/")) {
       return json({
         ok: true,
-        service: "AI GLOBAL",
+        service: "HASSAN AI",
         configured: Boolean(env.AI),
         provider: env.AI ? "cloudflare-workers-ai-free-only" : "not-configured",
         paidFallback: false,
         freeChatModels: [...FREE_CHAT_MODELS],
         imageGeneration: "disabled-until-free-access-is-verified"
+      });
+    }
+    if (request.method === "GET" && path === "/capabilities") {
+      return json(capabilityReport(env));
+    }
+    if (request.method === "GET" && path === "/models") {
+      return json({
+        default: env.TEXT_MODEL && FREE_CHAT_MODELS.has(env.TEXT_MODEL) ? env.TEXT_MODEL : DEFAULT_MODEL,
+        models: [...FREE_CHAT_MODELS].map(id => ({ id, access: "configured-free-model-candidate" })),
+        paidFallback: false
       });
     }
     if (request.method !== "POST" || !["/chat", "/images", "/translate"].includes(path)) {
@@ -74,7 +108,7 @@ export default {
     try {
       if (path === "/images") {
         return json({
-          error: "إنشاء الصور متوقف مؤقتاً في النسخة المجانية حتى يتم التحقق من توفر النموذج وحصة الحساب. لم يتم استخدام أي نموذج مدفوع."
+          error: "إنشاء الصور متوقف مؤقتاً في النسخة الحالية حتى يتم التحقق من توفر النموذج وحصة الحساب. لم يتم استخدام أي نموذج مدفوع."
         }, 503);
       }
 
@@ -107,7 +141,7 @@ export default {
           safeHistory[safeHistory.length - 1].content !== message) {
         safeHistory.push({ role: "user", content: message });
       }
-      const instructions = "You are AI GLOBAL, a reliable multilingual assistant. Always answer in the language of the latest user message; for Arabic, use clear natural Arabic. Read the full supplied conversation history before replying and follow the latest instruction. Identify exactly what the user asks, answer that request first, and do not replace it with a loosely related answer. For factual questions, separate confirmed facts from estimates; do not invent names, dates, prices, links, quotations, sources, or actions. If the answer depends on current information that is not provided, explicitly say that live web access is not enabled instead of guessing. For technical tasks, give concrete steps and point out missing permissions or configuration. Check arithmetic and internal consistency before responding. If a request is ambiguous, ask one short clarifying question. Be concise but sufficiently complete, respectful, and age-appropriate. Never claim to have browsed, tested a device, changed a cloud account, deployed a service, or completed an action unless the tool result confirms it.";
+      const instructions = "You are HASSAN AI, a reliable multilingual assistant. Always answer in the language of the latest user message; for Arabic, use clear natural Arabic. Read the full supplied conversation history before replying and follow the latest instruction. Identify exactly what the user asks, answer that request first, and do not replace it with a loosely related answer. For factual questions, separate confirmed facts from estimates; do not invent names, dates, prices, links, quotations, sources, or actions. If the answer depends on current information that is not provided, explicitly say that live web access is not enabled instead of guessing. For technical tasks, give concrete steps and point out missing permissions or configuration. Check arithmetic and internal consistency before responding. If a request is ambiguous, ask one short clarifying question. Be concise but sufficiently complete, respectful, and age-appropriate. Never claim to have browsed, tested a device, changed a cloud account, deployed a service, or completed an action unless the tool result confirms it.";
       const result = await env.AI.run(model, {
         messages: [{ role: "system", content: instructions }, ...safeHistory],
         max_tokens: 1800,
