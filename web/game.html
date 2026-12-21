@@ -86,7 +86,7 @@ function initAudio(){if(audio)return;audio=new (window.AudioContext||window.webk
 function sound(){if(!audio||muted)return;engineOsc.frequency.setTargetAtTime(58+Math.abs(state.v)*20,audio.currentTime,.08);engineGain.gain.setTargetAtTime(.018+Math.abs(state.v)*.004,audio.currentTime,.1);tireGain.gain.setTargetAtTime(state.slip>.2&&Math.abs(state.v)>2?.035:0.0001,audio.currentTime,.12)}
 function toast(t){let el=$('toast');el.textContent=t;el.classList.add('show');clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.classList.remove('show'),1900)}
 $('mute').onclick=()=>{muted=!muted;$('mute').textContent=muted?'🔇':'🔊';if(audio&&muted){engineGain.gain.setTargetAtTime(.0001,audio.currentTime,.04);tireGain.gain.setTargetAtTime(.0001,audio.currentTime,.04)}};
-function reset(){state.x=0;state.z=8;state.yaw=Math.PI;state.v=0;state.slip=0;state.score=0;state.runCoins=0;state.bank=0;state.collide=0;state.active=true;$('score').textContent='0';toast('انطلقت الجولة! اجمع نقاط الانجراف.')}
+function reset(){reward();state.x=0;state.z=8;state.yaw=Math.PI;state.v=0;state.slip=0;state.score=0;state.runCoins=0;state.bank=0;state.collide=0;state.active=true;$('score').textContent='0';toast('انطلقت الجولة! اجمع نقاط الانجراف.')}
 function reward(){let earned=Math.floor(state.runCoins);if(earned>0){save.coins+=earned;persist();toast('أحسنت! ربحت '+earned+' عملة افتراضية.')}state.runCoins=0}
 function openGarage(){state.active=false;$('garage').classList.remove('hidden');$('garageCoins').textContent=save.coins;renderCars()}
 function renderCars(){let root=$('carGrid');root.innerHTML='';carData.forEach((d,i)=>{let unlocked=save.unlocked.includes(i),selected=save.selected===i,el=document.createElement('div');el.className='car'+(selected?' selected':'');el.innerHTML='<div class="swatch" style="--c:'+d[3]+'"></div><b>'+String(i+1).padStart(2,'0')+'. '+d[0]+'</b><small>'+d[1]+'</small><button>'+(selected?'مستخدمة':unlocked?'اختيار':('فتح • '+d[2]+' ◈'))+'</button>';let btn=el.querySelector('button');btn.disabled=selected;btn.onclick=()=>{if(unlocked){save.selected=i;persist();buildCar(i);renderCars()}else if(save.coins>=d[2]){save.coins-=d[2];save.unlocked.push(i);save.selected=i;persist();buildCar(i);renderCars();toast('تم فتح السيارة!')}else toast('تحتاج '+(d[2]-save.coins)+' عملة إضافية. العب واكسب المزيد.')};root.append(el)})}
@@ -120,7 +120,7 @@ function animate(){requestAnimationFrame(animate);let dt=Math.min(clock.getDelta
  renderer.render(scene,camera)}
 animate();
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setPixelRatio(Math.min(devicePixelRatio,1.65));renderer.setSize(innerWidth,innerHeight)});
-document.addEventListener('visibilitychange',()=>{if(document.hidden){state.active=false}else if(!$('garage').classList.contains('hidden')===false&&$('welcome').classList.contains('hidden'))state.active=true});
+window.__driftTest={state,input,reset,physics,carData,save};\ndocument.addEventListener('visibilitychange',()=>{if(document.hidden){state.active=false}else if($('garage').classList.contains('hidden')&&$('welcome').classList.contains('hidden')&&$('pause').classList.contains('hidden'))state.active=true});
 if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
 </script>
 </body></html>
