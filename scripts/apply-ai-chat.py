@@ -192,12 +192,12 @@ class AiChatActivity : Activity() {
         val sendButton=TextView(this).apply{
             text="≋";textSize=25f;gravity=Gravity.CENTER;setTextColor(Color.WHITE)
             background=rounded(Color.rgb(112,151,213),48,Color.TRANSPARENT)
-            setOnClickListener{sendMessage()}
-            layoutParams=LinearLayout.LayoutParams(42,42).apply{leftMargin=5}
-            visibility=View.GONE
+            setOnClickListener{if(composer.text.isNullOrBlank()) startSpeechInput() else sendMessage()}
+            layoutParams=LinearLayout.LayoutParams(48,48).apply{leftMargin=6}
+            visibility=View.VISIBLE
         }
         card.addView(micButton,LinearLayout.LayoutParams(42,42).apply{leftMargin=5})
-        card.addView(sendButton)
+        card.addView(sendButton,LinearLayout.LayoutParams(48,48).apply{leftMargin=6})
         composer.addTextChangedListener(object:TextWatcher{
             override fun beforeTextChanged(s:CharSequence?,start:Int,count:Int,after:Int){}
             override fun onTextChanged(s:CharSequence?,start:Int,before:Int,count:Int){
