@@ -211,6 +211,7 @@ class AiChatActivity : Activity() {
             text="قد يخطئ HASSAN AI؛ تحقّق من المعلومات المهمة.";textSize=10f
             setTextColor(Color.rgb(145,149,157));gravity=Gravity.CENTER;setPadding(0,6,0,0)
         })
+        root.addView(footer, LinearLayout.LayoutParams(-1, -2))
         setContentView(root)
     }
     private fun roundIcon(value:String, size:Int, action:()->Unit) = TextView(this).apply {
