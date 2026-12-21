@@ -27,7 +27,12 @@ The Android source archive is stored as Base64 text in `HASSAN-AI-source.tar.gz.
 - It does not send replies automatically.
 - Sensitive codes and password-like notifications are skipped.
 - Messenger, Telegram, Facebook, email, and other services need their own supported official APIs, OAuth consent, and provider approval where required. Installing HASSAN AI alone cannot grant access to those accounts.
+- The upgrade branch adds backend capability/model discovery endpoints and automated smoke tests. It does not by itself implement voice, image generation, live web search, document processing, social publishing, cloud memory, or multi-user accounts.
 - A cloud AI conversation service, individual user accounts, synchronized chat history, and public multi-user infrastructure are **not confirmed as implemented** in this prototype.
+
+## Upgrade branch
+
+See [HASSAN AI upgrade roadmap](docs/HASSAN_AI_UPGRADE_ROADMAP.md). The backend exposes `GET /capabilities` and `GET /models`; these endpoints report which integrations are available and which still require implementation. Run `node scripts/test-backend.mjs` for backend smoke tests.
 
 ## Public-release principles
 
