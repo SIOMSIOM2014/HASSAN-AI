@@ -87,8 +87,8 @@ main.write_text(s, encoding="utf-8")
 
 m = manifest.read_text(encoding="utf-8")
 if "android.permission.INTERNET" not in m:
-    m = re.sub(r"(<manifest[^>]*>)", r'\\1\\n    <uses-permission android:name="android.permission.INTERNET" />', m, count=1)
+    m = re.sub(r"(<manifest[^>]*>)", r'\1\n    <uses-permission android:name="android.permission.INTERNET" />', m, count=1)
 if 'android:name=".AiStudioActivity"' not in m:
-    m = m.replace("</application>", '        <activity android:name=".AiStudioActivity" android:exported="false" android:hardwareAccelerated="true" />\\n    </application>', 1)
+    m = m.replace("</application>", '        <activity android:name=".AiStudioActivity" android:exported="false" android:hardwareAccelerated="true" />\n    </application>', 1)
 manifest.write_text(m, encoding="utf-8")
 print("AI GLOBAL Studio game and skywatch assets copied and Android WebView activity installed.")
