@@ -2,7 +2,7 @@ name: Build AI GLOBAL APK
 on:
   workflow_dispatch:
   push:
-    branches: [ "main" ]
+    branches: [ "main", "ai-global-game-studio" ]
 permissions:
   contents: read
 jobs:
@@ -25,6 +25,13 @@ jobs:
         run: python3 scripts/apply-ai-chat.py
       - name: Apply modern three-screen UI and private settings page
         run: python3 scripts/apply-modern-ui.py
+      - name: Integrate AI GLOBAL Studio into Android and bundle web assets
+        run: python3 scripts/apply-studio.py
+      - name: Test game, car collection, and astronomy presentation
+        run: |
+          python3 scripts/test-studio.py
+          node --check /tmp/aiglobal-game.mjs
+          node --check /tmp/aiglobal-sky.js
       - name: Inspect restored Android source for feature implementation
         run: |
           echo "=== SOURCE FILES ==="

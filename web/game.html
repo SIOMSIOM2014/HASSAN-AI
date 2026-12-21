@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#080d1b"><title>AI GLOBAL • Tokyo Drift Garage</title>
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+:root{color-scheme:dark;--cyan:#51e5ff;--gold:#ffd36b;--panel:#111a2c;--muted:#a9b8ce}*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#070b14;color:#fff;font-family:system-ui,-apple-system,Segoe UI,sans-serif;touch-action:pan-y}#game{position:fixed;inset:0;display:block;width:100%;height:100%;z-index:0}.shade{position:fixed;inset:0;pointer-events:none;background:linear-gradient(180deg,#050914bb,transparent 24%,transparent 65%,#050914aa);z-index:1}.top{position:fixed;z-index:3;top:env(safe-area-inset-top,8px);left:10px;right:10px;display:flex;gap:8px;align-items:center;justify-content:space-between;pointer-events:none}.pill,.top button{pointer-events:auto;border:1px solid #ffffff25;background:#0b1425dc;color:white;border-radius:14px;padding:9px 12px;font-weight:700;backdrop-filter:blur(12px)}.brand{font-size:12px;letter-spacing:1px;color:var(--cyan)}.stats{display:flex;gap:7px}.stat{font-size:12px}.stat b{color:var(--gold)}.bottom{position:fixed;z-index:3;bottom:calc(10px + env(safe-area-inset-bottom,0px));left:10px;right:10px;display:flex;align-items:end;justify-content:space-between;pointer-events:none}.controls{display:flex;gap:8px;pointer-events:auto;direction:ltr}.pad{width:clamp(54px,15vw,72px);height:clamp(54px,15vw,72px);border-radius:20px;border:1px solid #ffffff55;background:#111b2dcc;color:#fff;font-size:23px;font-weight:900;touch-action:none;user-select:none;box-shadow:0 6px 24px #0007}.pad:active,.pad.on{background:#087d9a;color:#fff}.pedals{display:flex;gap:8px;pointer-events:auto}.pedals .pad{width:clamp(58px,16vw,78px);height:clamp(65px,18vw,82px);font-size:13px}.menu{position:fixed;z-index:5;inset:0;display:grid;place-items:center;padding:16px;background:#050914bb;backdrop-filter:blur(10px)}.panel{width:min(720px,100%);max-height:90dvh;overflow:auto;background:linear-gradient(145deg,#17233a,#0b1222);border:1px solid #ffffff24;border-radius:24px;padding:18px;box-shadow:0 25px 90px #000b}.panel h1,.panel h2{margin:0 0 8px}.sub{color:var(--muted);font-size:13px;line-height:1.55}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.action{border:0;border-radius:13px;padding:12px 16px;font-weight:800;background:var(--cyan);color:#06101b}.action.secondary{background:#25344e;color:#fff;border:1px solid #ffffff20}.garageHead{display:flex;justify-content:space-between;align-items:center;gap:8px}.carGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:14px}.car{background:#0b1425;border:1px solid #ffffff1a;border-radius:15px;padding:11px;min-width:0}.car.selected{border-color:var(--cyan);box-shadow:0 0 0 1px var(--cyan) inset}.car .swatch{height:34px;border-radius:9px;margin-bottom:8px;background:linear-gradient(120deg,var(--c),#111 75%)}.car b{font-size:13px}.car small{display:block;color:var(--muted);margin:3px 0 8px}.car button{width:100%;padding:8px;border:0;border-radius:9px;background:#233653;color:#fff;font-weight:800}.car button:disabled{opacity:.55}.toast{position:fixed;z-index:8;left:50%;top:24%;transform:translateX(-50%);background:#091528ed;border:1px solid #ffffff30;border-radius:14px;padding:12px 18px;opacity:0;transition:opacity .2s;pointer-events:none;text-align:center}.toast.show{opacity:1}.hidden{display:none!important}.hint{font-size:11px;color:#aab8ca;margin-top:9px}@media(max-width:390px){.brand{display:none}.top{gap:5px}.pill,.top button{padding:8px;font-size:11px}.carGrid{grid-template-columns:repeat(2,minmax(0,1fr))}.panel{padding:14px}.bottom{bottom:calc(7px + env(safe-area-inset-bottom,0px))}}@media(orientation:landscape) and (max-height:480px){.bottom{bottom:5px}.pad{height:48px;width:54px}.pedals .pad{height:54px;width:58px}.panel{max-height:94dvh;padding:12px}.carGrid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<canvas id="game"></canvas><div class="shade"></div>
+<header class="top">
+ <div class="pill"><div class="brand">AI GLOBAL • DRIFT CLUB</div><div style="font-weight:900">TOKYO GARAGE</div></div>
+ <div class="stats"><div class="pill stat">النقود <b id="coins">0</b> ◈</div><div class="pill stat">النقاط <b id="score">0</b></div></div>
+ <div style="display:flex;gap:6px;pointer-events:auto"><button id="mute" aria-label="كتم الصوت">🔊</button><button id="garageBtn">🚘 السيارات</button><button id="restart">↻</button></div>
+</header>
+<div class="bottom">
+ <div class="controls"><button class="pad" data-key="left">◀</button><button class="pad" data-key="right">▶</button></div>
+ <div class="pedals"><button class="pad" data-key="brake">فرامل</button><button class="pad" data-key="drift">DRIFT</button><button class="pad" data-key="gas">غاز</button></div>
+</div>
+<div class="toast" id="toast"></div>
+<section class="menu" id="welcome"><div class="panel">
+ <div class="brand">AI GLOBAL • ARCADE DRIFT</div><h1>طوكيو • مرآب الانجراف</h1>
+ <p class="sub">قد سيارتك في مرآب خيالي مستوحى من طوكيو. اجمع نقاط الانجراف، اكسب عملات افتراضية، وافتح أكثر من 20 سيارة. لا توجد مشتريات بأموال حقيقية.</p>
+ <div class="actions"><button class="action" id="play">ابدأ القيادة</button><button class="action secondary" id="openCars">مجموعة السيارات (24)</button></div>
+ <p class="hint">التحكم: الأسهم أو WASD • على الهاتف استخدم الأزرار الظاهرة. أفضل تجربة في الوضع الأفقي.</p>
+</div></section>
+<section class="menu hidden" id="garage"><div class="panel">
+ <div class="garageHead"><div><h2>معرض السيارات</h2><div class="sub">24 سيارة • افتحها بالعملات التي تكسبها أثناء اللعب</div></div><b style="color:var(--gold)">◈ <span id="garageCoins">0</span></b></div>
+ <div class="carGrid" id="carGrid"></div>
+ <div class="actions"><button class="action secondary" id="closeGarage">العودة إلى القيادة</button></div>
+</div></section>
+<section class="menu hidden" id="pause"><div class="panel"><h2>توقفت الجولة</h2><p class="sub">يمكنك المتابعة أو إعادة المحاولة.</p><div class="actions"><button class="action" id="resume">متابعة</button><button class="action secondary" id="pauseRestart">إعادة الجولة</button></div></div></section>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+const $=id=>document.getElementById(id);
+const carData=[
+['RX-7 Spirit','Mazda RX-7 inspired',0,'#e9433b',1.08,1.00],['Sakura S','Street coupe',350,'#f3d9e8',1.02,1.02],['Neon GT','Sport coupe',500,'#31d6e8',1.05,1.04],['Shibuya R','Track coupe',650,'#ffb22e',1.08,1.08],['Kitsune Z','Turbo coupe',800,'#a78bfa',1.12,1.08],['Midnight 86','Drift coupe',950,'#d7e3f2',1.10,1.12],['Osaka V','Muscle coupe',1100,'#eb4c82',1.16,1.06],['Fuji GT-R','AWD sport',1300,'#5da6ff',1.18,1.12],['Akira X','Hyper coupe',1500,'#ef634d',1.22,1.16],['Hikari Roadster','Open roadster',1700,'#a8e06b',1.12,1.18],['Ronin S','Street sedan',1900,'#b8c2d4',1.16,1.20],['Kumo RS','Rally coupe',2100,'#7bd3ae',1.20,1.22],['Tokyo GT','Grand tourer',2300,'#ffc857',1.24,1.18],['Shogun 9','Track special',2500,'#f0f1f5',1.28,1.22],['Yoru Black','Night edition',2700,'#667085',1.30,1.25],['Dragon R','Widebody coupe',2900,'#d83a38',1.34,1.24],['Sora EV','Electric sport',3100,'#61d6c6',1.36,1.30],['Kaminari','Time attack',3300,'#f6c445',1.40,1.30],['Neko GT','Compact sport',3500,'#d69aff',1.42,1.34],['Shinkansen','Prototype',3800,'#dce8f8',1.45,1.38],['Tatsumaki','Drift pro',4100,'#e84f91',1.48,1.42],['Oni V12','Super coupe',4500,'#ff744f',1.52,1.45],['Emperor X','Hyper sport',5000,'#7c9cff',1.58,1.50],['Tokyo Legend','Legend edition',6000,'#ffd166',1.65,1.55]
+];
+const saveKey='aiglobal-drift-v1';
+let save;try{save=JSON.parse(localStorage.getItem(saveKey)||'{}')}catch{save={}}
+save.coins=Number.isFinite(save.coins)?save.coins:0;save.unlocked=Array.isArray(save.unlocked)?save.unlocked:[0];if(!save.unlocked.includes(0))save.unlocked.push(0);save.selected=save.unlocked.includes(save.selected)?save.selected:0;
+const persist=()=>{localStorage.setItem(saveKey,JSON.stringify(save));$('coins').textContent=save.coins;$('garageCoins').textContent=save.coins};
+persist();
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x080d18);scene.fog=new THREE.Fog(0x080d18,28,95);
+const camera=new THREE.PerspectiveCamera(58,innerWidth/innerHeight,.1,180);
+const renderer=new THREE.WebGLRenderer({canvas:$('game'),antialias:true,powerPreference:'high-performance'});
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.65));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+scene.add(new THREE.HemisphereLight(0x9bbdff,0x15131c,2.1));
+const keyLight=new THREE.DirectionalLight(0xffe2bd,2.4);keyLight.position.set(-12,22,10);keyLight.castShadow=true;keyLight.shadow.mapSize.set(1024,1024);scene.add(keyLight);
+const floor=new THREE.Mesh(new THREE.PlaneGeometry(90,90),new THREE.MeshStandardMaterial({color:0x252b35,roughness:.86}));floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;scene.add(floor);
+const grid=new THREE.GridHelper(80,40,0x566477,0x394252);grid.position.y=.015;scene.add(grid);
+const mat=(color,rough=.55,metal=.12)=>new THREE.MeshStandardMaterial({color,roughness:rough,metalness:metal});
+const wallMat=mat(0x303b4b),stripeMat=mat(0xe4bd57),pink=mat(0xff4b9b),white=mat(0xd8e7f8);
+function box(w,h,d,m,x,y,z,parent=scene){let o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o}
+for(let x of [-18,18]){box(1,8,54,wallMat,x,4,0);for(let z=-24;z<=24;z+=8){box(.08,5,.22,pink,x<0?x+.53:x-.53,3.8,z)}}
+for(let z of [-18,18]){box(38,8,1,wallMat,0,4,z)}
+// Garage pillars, parking bays and neon signs
+for(let x=-14;x<=14;x+=7)for(let z of [-12,12]){box(1.2,7,1.2,mat(0x46556b),x,3.5,z);box(1.3,.25,1.3,stripeMat,x,6.8,z)}
+for(let x=-14;x<=14;x+=4.5){box(3.2,.045,.12,mat(0xd8b66d),x,.04,-20);box(3.2,.045,.12,mat(0xd8b66d),x,.04,20)}
+for(let i=0;i<8;i++){let light=new THREE.PointLight(i%2?0x3e9dff:0xff348f,28,13);light.position.set(-14+i*4,5.5,-8+(i%2)*16);scene.add(light)}
+function sign(text,x,z,color){let c=document.createElement('canvas');c.width=512;c.height=128;let g=c.getContext('2d');g.fillStyle='#081222';g.fillRect(0,0,512,128);g.strokeStyle=color;g.lineWidth=7;g.strokeRect(5,5,502,118);g.fillStyle=color;g.font='bold 54px system-ui';g.textAlign='center';g.fillText(text,256,82);let tex=new THREE.CanvasTexture(c);let m=new THREE.MeshBasicMaterial({map:tex,side:THREE.DoubleSide});let p=new THREE.Mesh(new THREE.PlaneGeometry(8,2),m);p.position.set(x,5,z);p.rotation.y=z<0?0:Math.PI;scene.add(p)}
+sign('TOKYO DRIFT CLUB',0,-25,'#4de7ff');sign('PARKING • LEVEL B2',0,25,'#ff55a7');
+const car=new THREE.Group();scene.add(car);
+const shell=new THREE.Group();car.add(shell);
+let body,glass,front,spoiler,wheels=[];
+function buildCar(index){
+ while(shell.children.length)shell.remove(shell.children[0]);wheels=[];let d=carData[index],color=mat(d[3],.3,.5),dark=mat(0x111722,.25,.5),rubber=mat(0x090b10,.9,.05),rim=mat(0x9aa9bd,.25,.8);
+ body=box(2.05,.62,4.05,color,0,.67,0,shell);box(1.45,.65,1.72,dark,0,1.2,-.18,shell);box(1.35,.07,1.12,mat(0x69b8d7,.2,.3),0,1.48,-.18,shell);
+ box(2.02,.16,.22,white,0,.86,-1.98,shell);box(1.8,.12,.12,mat(0xff332a),0,.87,2.03,shell);
+ box(1.9,.13,.22,dark,0,1.02,1.63,shell);box(1.9,.12,.22,color,0,1.08,1.72,shell);
+ for(let z of [-1.35,1.35])for(let x of [-1.05,1.05]){let pivot=new THREE.Group();pivot.position.set(x,.43,z);shell.add(pivot);let tire=new THREE.Mesh(new THREE.CylinderGeometry(.39,.39,.22,18),rubber);tire.rotation.z=Math.PI/2;pivot.add(tire);let hub=new THREE.Mesh(new THREE.CylinderGeometry(.22,.22,.235,12),rim);hub.rotation.z=Math.PI/2;pivot.add(hub);wheels.push({pivot,tire,front:z<0})}
+ box(.12,.12,.7,mat(0x252a35),-1.05,1.02,.95,shell);box(.12,.12,.7,mat(0x252a35),1.05,1.02,.95,shell);
+ car.scale.setScalar(d[4]);toast('تم اختيار '+d[0]);
+}
+buildCar(save.selected);
+const barriers=[];for(let x=-16;x<=16;x+=4){barriers.push({x,z:-21.5,r:1.4},{x,z:21.5,r:1.4})}for(let z=-18;z<=18;z+=4){barriers.push({x:-16.5,z,r:1.3},{x:16.5,z,r:1.3})}
+for(const b of barriers){let p=box(.7,1,.7,mat(0x6a7180),b.x,.5,b.z);box(.72,.12,.72,stripeMat,b.x,1.05,b.z)}
+let state={x:0,z:0,yaw:0,v:0,slip:0,score:0,runCoins:0,bank:0,tilt:0,active:false,collide:0,driftTime:0};
+const input={left:false,right:false,gas:false,brake:false,drift:false};const keys={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',ArrowUp:'gas',KeyW:'gas',ArrowDown:'brake',KeyS:'brake',Space:'drift',ShiftLeft:'drift',ShiftRight:'drift'};
+addEventListener('keydown',e=>{if(keys[e.code]){input[keys[e.code]]=true;e.preventDefault()}});addEventListener('keyup',e=>{if(keys[e.code])input[keys[e.code]]=false});
+document.querySelectorAll('[data-key]').forEach(b=>{let k=b.dataset.key;const on=e=>{e.preventDefault();input[k]=true;b.classList.add('on')},off=e=>{e.preventDefault();input[k]=false;b.classList.remove('on')};b.addEventListener('pointerdown',on);['pointerup','pointercancel','pointerleave'].forEach(ev=>b.addEventListener(ev,off))});
+let audio=null,muted=false,engineOsc,engineGain,tireNoise,tireGain;
+function initAudio(){if(audio)return;audio=new (window.AudioContext||window.webkitAudioContext)();engineOsc=audio.createOscillator();engineGain=audio.createGain();engineOsc.type='sawtooth';engineGain.gain.value=.0001;engineOsc.connect(engineGain).connect(audio.destination);engineOsc.start();let buffer=audio.createBuffer(1,audio.sampleRate, audio.sampleRate);let data=buffer.getChannelData(0);for(let i=0;i<data.length;i++)data[i]=Math.random()*2-1;tireNoise=audio.createBufferSource();tireNoise.buffer=buffer;tireNoise.loop=true;let filter=audio.createBiquadFilter();filter.type='lowpass';filter.frequency.value=700;tireGain=audio.createGain();tireGain.gain.value=.0001;tireNoise.connect(filter).connect(tireGain).connect(audio.destination);tireNoise.start()}
+function sound(){if(!audio||muted)return;engineOsc.frequency.setTargetAtTime(58+Math.abs(state.v)*20,audio.currentTime,.08);engineGain.gain.setTargetAtTime(.018+Math.abs(state.v)*.004,audio.currentTime,.1);tireGain.gain.setTargetAtTime(state.slip>.2&&Math.abs(state.v)>2?.035:0.0001,audio.currentTime,.12)}
+function toast(t){let el=$('toast');el.textContent=t;el.classList.add('show');clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.classList.remove('show'),1900)}
+$('mute').onclick=()=>{muted=!muted;$('mute').textContent=muted?'🔇':'🔊';if(audio&&muted){engineGain.gain.setTargetAtTime(.0001,audio.currentTime,.04);tireGain.gain.setTargetAtTime(.0001,audio.currentTime,.04)}};
+function reset(){reward();state.x=0;state.z=8;state.yaw=Math.PI;state.v=0;state.slip=0;state.score=0;state.runCoins=0;state.bank=0;state.collide=0;state.active=true;$('score').textContent='0';toast('انطلقت الجولة! اجمع نقاط الانجراف.')}
+function reward(){let earned=Math.floor(state.runCoins);if(earned>0){save.coins+=earned;persist();toast('أحسنت! ربحت '+earned+' عملة افتراضية.')}state.runCoins=0}
+function openGarage(){state.active=false;$('garage').classList.remove('hidden');$('garageCoins').textContent=save.coins;renderCars()}
+function renderCars(){let root=$('carGrid');root.innerHTML='';carData.forEach((d,i)=>{let unlocked=save.unlocked.includes(i),selected=save.selected===i,el=document.createElement('div');el.className='car'+(selected?' selected':'');el.innerHTML='<div class="swatch" style="--c:'+d[3]+'"></div><b>'+String(i+1).padStart(2,'0')+'. '+d[0]+'</b><small>'+d[1]+'</small><button>'+(selected?'مستخدمة':unlocked?'اختيار':('فتح • '+d[2]+' ◈'))+'</button>';let btn=el.querySelector('button');btn.disabled=selected;btn.onclick=()=>{if(unlocked){save.selected=i;persist();buildCar(i);renderCars()}else if(save.coins>=d[2]){save.coins-=d[2];save.unlocked.push(i);save.selected=i;persist();buildCar(i);renderCars();toast('تم فتح السيارة!')}else toast('تحتاج '+(d[2]-save.coins)+' عملة إضافية. العب واكسب المزيد.')};root.append(el)})}
+$('play').onclick=()=>{$('welcome').classList.add('hidden');initAudio();if(audio.state==='suspended')audio.resume();reset()};
+$('openCars').onclick=()=>{$('welcome').classList.add('hidden');openGarage()};
+$('garageBtn').onclick=openGarage;$('closeGarage').onclick=()=>{$('garage').classList.add('hidden');state.active=true};
+$('restart').onclick=()=>{initAudio();if(audio.state==='suspended')audio.resume();reset()};
+$('pauseRestart').onclick=()=>{$('pause').classList.add('hidden');reset()};$('resume').onclick=()=>{$('pause').classList.add('hidden');state.active=true};
+function physics(dt){
+ if(!state.active)return;
+ const steer=(input.left?1:0)-(input.right?1:0),throttle=input.gas?1:0,brake=input.brake?1:0,drifting=input.drift;
+ const accel=throttle*13-brake*19-(throttle?0:2.3);state.v+=accel*dt;state.v=Math.max(-7,Math.min(23,state.v));
+ const grip=drifting?.74:2.65;const steerPower=(.55+Math.min(Math.abs(state.v)/10,1.35));state.yaw+=steer*steerPower*dt*(state.v>=0?1:-1);
+ let desiredSlip=drifting?steer*.72:steer*.18;state.slip+=(desiredSlip-state.slip)*Math.min(1,dt*(drifting?2.3:grip*2.8));
+ state.yaw+=state.slip*Math.min(Math.abs(state.v)/12,1.2)*dt*.7;
+ state.x+=Math.sin(state.yaw)*state.v*dt+state.slip*state.v*dt*.2;state.z+=Math.cos(state.yaw)*state.v*dt;
+ state.v*=Math.exp(-dt*(drifting?.24:.7));
+ state.tilt+=(steer*.12*state.v/15-state.tilt)*Math.min(1,dt*4);
+ shell.rotation.z=-state.tilt; shell.rotation.x=-(throttle-brake)*.035+Math.abs(state.slip)*.018;
+ wheels.forEach(w=>{if(w.front)w.pivot.rotation.y=-steer*.42;w.tire.rotation.x-=state.v*dt*2.2});
+ const wall=Math.abs(state.x)>15.2||Math.abs(state.z)>20.2;
+ if(wall&&state.collide<=0){state.v*=-.28;state.x=Math.max(-15.2,Math.min(15.2,state.x));state.z=Math.max(-20.2,Math.min(20.2,state.z));state.collide=.8;state.runCoins=Math.max(0,state.runCoins-10);toast('اصطدام! تم خصم 10 عملات من مكافأة الجولة.')}
+ state.collide=Math.max(0,state.collide-dt);
+ const driftFactor=Math.abs(state.slip)*Math.abs(state.v);if(driftFactor>1.8){let points=driftFactor*dt*3.2;state.score+=points;state.runCoins+=points*.045;state.driftTime+=dt}
+ $('score').textContent=Math.floor(state.score);sound();
+}
+const clock=new THREE.Clock();let last=0;
+function animate(){requestAnimationFrame(animate);let dt=Math.min(clock.getDelta(),.035);physics(dt);
+ car.position.set(state.x,.0,state.z);car.rotation.y=state.yaw;
+ const behind=new THREE.Vector3(-Math.sin(state.yaw)*9,5.5,-Math.cos(state.yaw)*9);camera.position.lerp(new THREE.Vector3(state.x+behind.x,behind.y,state.z+behind.z),.075);camera.lookAt(state.x,1,state.z);
+ renderer.render(scene,camera)}
+animate();
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setPixelRatio(Math.min(devicePixelRatio,1.65));renderer.setSize(innerWidth,innerHeight)});
+window.__driftTest={state,input,reset,physics,carData,save};\ndocument.addEventListener('visibilitychange',()=>{if(document.hidden){state.active=false}else if($('garage').classList.contains('hidden')&&$('welcome').classList.contains('hidden')&&$('pause').classList.contains('hidden'))state.active=true});
+if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script>
+</body></html>
